@@ -663,7 +663,7 @@ export default function Header({ currentRoute = "/" }) {
                 )
               )}
 
-              <div className="flex items-center gap-2 px-4 pt-3">
+              <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
                 {LANGUAGES.map((l) => (
                   <button
                     key={l.code}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { fadeUp, staggerContainer, viewportOnce } from "../lib/motion";
@@ -156,11 +156,16 @@ export default function Footer() {
                   style={{ width: 16, height: 16, borderRadius: 3 }}
                 />
                 <span style={{ fontSize: 13, color: "#555" }}>
-                  {t("footer.newsletter.consentBefore")}{" "}
-                  <a href="/privacy" className="underline hover:text-brand" style={{ transition: "color 0.2s ease-in-out" }}>
-                    {t("footer.newsletter.consentLink")}
-                  </a>
-                  {t("footer.newsletter.consentAfter")}
+                  {t("footer.newsletter.consentText").split("{link}").map((part, i) => (
+                    <Fragment key={i}>
+                      {i > 0 && (
+                        <a href="/privacy" className="underline hover:text-brand" style={{ transition: "color 0.2s ease-in-out" }}>
+                          {t("footer.newsletter.consentLink")}
+                        </a>
+                      )}
+                      {part}
+                    </Fragment>
+                  ))}
                 </span>
               </label>
 

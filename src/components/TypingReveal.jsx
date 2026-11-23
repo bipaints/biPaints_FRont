@@ -36,11 +36,11 @@ export function TypingReveal({
     </motion.span>
   );
 
-  // Devanagari (Hindi) letters must stay together to shape correctly, so
-  // per-letter splitting falls back to per-word for those strings.
-  const isDevanagari = /[ऀ-ॿ]/.test(text);
+  // Indic letters (Hindi, Gujarati, …) must stay together to shape
+  // correctly, so per-letter splitting falls back to per-word for those strings.
+  const isIndic = /[ऀ-෿]/.test(text);
 
-  if (split === "word" || isDevanagari) {
+  if (split === "word" || isIndic) {
     const words = text.split(" ");
     return (
       <>

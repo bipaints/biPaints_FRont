@@ -1,10 +1,20 @@
 /**
- * English translations (default language).
+ * English content — the ONLY file where website text is written.
+ *
+ * Hindi (hi.js) and Gujarati (gu.js) are generated automatically from this
+ * file by scripts/translate-locales.js (runs on `npm run dev`, on save and
+ * before `npm run build`). Never edit hi.js / gu.js by hand.
+ *
+ * Adding text to a page (existing or new):
+ *   1. Add the English string here under a key, e.g. careers.hero.title
+ *   2. Use it in the component: const { t } = useLanguage(); t("careers.hero.title")
  *
  * Keys are grouped by area: common, nav, footer, home, about, ... .
- * src/locales/hi.js must mirror this exact structure.
  * Lists are arrays — components pair them by index with non-text data
  * (icons, images, links) kept in the component.
+ * Use {name} placeholders for runtime values: t("common.goToSlide", { n: 2 }).
+ * To link part of a sentence, use one string with a {link} placeholder
+ * (see footer.newsletter.consentText) so word order works in every language.
  */
 const en = {
   meta: {
@@ -74,9 +84,8 @@ const en = {
       emailPlaceholder: "Your e-mail address",
       industryPlaceholder: "Choose your preferred…",
       industries: ["Paints & Coatings", "Wellness", "Fashion & Lifestyle", "Modular Kitchens", "Other"],
-      consentBefore: "I consent to my e-mail address being used in accordance with our",
+      consentText: "I consent to my e-mail address being used in accordance with our {link}.",
       consentLink: "privacy policy",
-      consentAfter: ".",
       subscribe: "Subscribe",
       success: "Thank you for subscribing to BI Insider!",
       errors: {

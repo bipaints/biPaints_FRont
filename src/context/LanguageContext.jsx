@@ -1,29 +1,33 @@
 /**
  * LanguageContext.jsx
  *
- * Global English / Hindi language state for the whole website.
+ * Global English / Hindi / Gujarati language state for the whole website.
  *
  *   const { language, setLanguage, t } = useLanguage();
  *   <h1>{t("home.impact.heading")}</h1>
  *
- * - Translations live in src/locales/en.js and src/locales/hi.js
+ * - Content is written ONCE in English in src/locales/en.js
+ * - src/locales/hi.js and src/locales/gu.js are AUTO-GENERATED from en.js
+ *   by scripts/translate-locales.js (runs automatically via Vite)
  * - Keys are dot paths; a key may resolve to a string, array or object
- * - Missing Hindi keys fall back to English (and warn in development)
+ * - Missing keys fall back to English (and warn in development)
  * - The selected language is persisted in localStorage and mirrored on
- *   <html lang="..."> (used by index.css for Hindi typography)
+ *   <html lang="..."> (used by index.css for Hindi/Gujarati typography)
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import en from "../locales/en";
 import hi from "../locales/hi";
+import gu from "../locales/gu";
 
-const DICTIONARIES = { en, hi };
+const DICTIONARIES = { en, hi, gu };
 const STORAGE_KEY = "bi-language";
 const DEFAULT_LANGUAGE = "en";
 
 export const LANGUAGES = [
   { code: "en", label: "English", short: "Eng" },
   { code: "hi", label: "हिंदी", short: "हिंदी" },
+  { code: "gu", label: "ગુજરાતી", short: "ગુજરાતી" },
 ];
 
 const resolveKey = (dict, key) =>
