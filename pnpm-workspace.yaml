@@ -1,0 +1,4 @@
+# pnpm workspace: every folder listed here is a JS package that pnpm links together.
+packages:
+  - "frontend/apps/*"
+  - "frontend/packages/*"
