@@ -1,0 +1,19 @@
+# Netlify config for the BI Group website (pnpm monorepo).
+# The site lives in frontend/apps/group-web; build it from the repo root
+# so pnpm can resolve the workspace.
+
+[build]
+  base = "."
+  command = "pnpm --filter @bi/group-web build"
+  publish = "frontend/apps/group-web/dist"
+
+[build.environment]
+  # Vite 8 requires Node 20.19+ (see "engines" in package.json)
+  NODE_VERSION = "22"
+
+# The app does its own routing (/about, /what-we-do, ...). Send every
+# unknown path to index.html so deep links and page refreshes don't 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
