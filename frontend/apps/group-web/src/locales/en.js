@@ -1,9 +1,9 @@
 /**
  * English content — the ONLY file where website text is written.
  *
- * Hindi (hi.js) and Gujarati (gu.js) are generated automatically from this
- * file by scripts/translate-locales.js (runs on `npm run dev`, on save and
- * before `npm run build`). Never edit hi.js / gu.js by hand.
+ * Other languages are NOT stored anywhere: the rendered page is translated
+ * in the browser (Google Translate Website Element, see src/i18n/).
+ * Text you write directly in JSX on new pages is translated the same way.
  *
  * Adding text to a page (existing or new):
  *   1. Add the English string here under a key, e.g. careers.hero.title
@@ -13,8 +13,6 @@
  * Lists are arrays — components pair them by index with non-text data
  * (icons, images, links) kept in the component.
  * Use {name} placeholders for runtime values: t("common.goToSlide", { n: 2 }).
- * To link part of a sentence, use one string with a {link} placeholder
- * (see footer.newsletter.consentText) so word order works in every language.
  */
 const en = {
   meta: {

@@ -52,7 +52,7 @@ function BusinessCard({ business }) {
         </div>
         <div className="flex flex-col items-start justify-center bg-white" style={{ gap: 12, padding: 20, height: 140 }}>
           <div className="flex items-center justify-between w-full">
-            <h3 style={{ fontWeight: 700, fontSize: 18, margin: 0, fontFamily: "var(--font-serif)" }}>{business.title}</h3>
+            <h3 className="notranslate" translate="no" style={{ fontWeight: 700, fontSize: 18, margin: 0, fontFamily: "var(--font-serif)" }}>{business.title}</h3>
             <ArrowRight size={16} className="shrink-0 text-brand transition-transform duration-300 group-hover:translate-x-1" />
           </div>
           <p style={{ fontWeight: 400, fontSize: 13, lineHeight: 1.5, color: "#666", margin: 0 }}>{business.description}</p>

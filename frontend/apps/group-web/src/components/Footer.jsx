@@ -76,7 +76,7 @@ export default function Footer() {
     setSubscribed(true);
   };
 
-  // Browser validation messages in the selected language
+  // Browser validation messages (English; browsers show these outside the page DOM)
   const invalidMessage = (key) => (e) => e.target.setCustomValidity(t(`footer.newsletter.errors.${key}`));
   const clearMessage = (e) => e.target.setCustomValidity("");
 
@@ -198,7 +198,7 @@ export default function Footer() {
         >
           <motion.div variants={fadeUp} className="flex flex-col" style={{ gap: 20 }}>
             <a href="/" className="inline-block w-fit">
-              <img src="/bi-logo.svg" alt={t("common.biGroup")} style={{ height: 40, width: "auto" }} />
+              <img src="/bi-logo.svg" translate="no" alt={t("common.biGroup")} style={{ height: 40, width: "auto" }} />
             </a>
             <p style={{ fontSize: 13, lineHeight: "20.8px", color: "#6b7280" }}>
               {t("footer.about")}
@@ -268,7 +268,8 @@ export default function Footer() {
                     </span>
                     <div className="flex flex-col" style={{ gap: 2 }}>
                       <p style={{ fontWeight: 700, fontSize: 13, color: "#0f1f3d" }}>{label}</p>
-                      <p style={{ fontSize: 12, lineHeight: 1.5, color: "#6b7280" }}>{value}</p>
+                      {/* Email, phone and address are never machine-translated */}
+                      <p className="notranslate" translate="no" style={{ fontSize: 12, lineHeight: 1.5, color: "#6b7280" }}>{value}</p>
                     </div>
                   </div>
                 );

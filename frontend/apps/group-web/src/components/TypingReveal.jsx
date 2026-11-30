@@ -1,6 +1,8 @@
 import React, { Fragment } from "react";
 import { motion } from "framer-motion";
 import { EASE_OUT } from "../lib/motion";
+import { useGoogleTranslate } from "../i18n/useGoogleTranslate";
+import { SOURCE_LANGUAGE } from "../i18n/languages";
 
 // Pass-through variant for wrapper tags (h1/h2/p) that hold TypingReveal
 // spans — no visual change of their own, just propagates the ancestor's
@@ -19,6 +21,9 @@ export function TypingReveal({
   charDuration,
   baseDelay,
 }) {
+  const { language, pendingLanguage } = useGoogleTranslate();
+  const isTranslated = (pendingLanguage || language) !== SOURCE_LANGUAGE;
+
   const letterSpan = (key, char, delayIndex) => (
     <motion.span
       key={key}
@@ -35,6 +40,10 @@ export function TypingReveal({
       {char}
     </motion.span>
   );
+
+  // While the page is (being) machine-translated, keep the text in ONE node:
+  // split letters/words would be translated one by one and become gibberish.
+  if (isTranslated) return letterSpan("whole", text, 0);
 
   // Indic letters (Hindi, Gujarati, …) must stay together to shape
   // correctly, so per-letter splitting falls back to per-word for those strings.

@@ -318,6 +318,9 @@ function App() {
 
       {/* Corporate Footer with Newsletter Subscription, Directory & Legal Bar */}
       <Footer />
+
+      {/* Hidden Google Translate widget (driven by <LanguageSwitcher />). Keep exactly one. */}
+      <div id="google_translate_element" className="notranslate" translate="no" aria-hidden="true" />
     </div>
   );
 }

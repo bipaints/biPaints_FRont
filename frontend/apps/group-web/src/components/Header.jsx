@@ -1,8 +1,9 @@
 import React, { Fragment, useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronDown, ChevronRight, ArrowRight, ExternalLink, Search, Check } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, ArrowRight, ExternalLink, Search } from "lucide-react";
 import { EASE_OUT } from "../lib/motion";
-import { useLanguage, LANGUAGES } from "../context/LanguageContext";
+import { useLanguage } from "../context/LanguageContext";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 const ABOUT_LINKS = [
   { label: "Overview", href: "/" },
@@ -165,9 +166,7 @@ const isNavItemActive = (item, currentRoute) =>
 export default function Header({ currentRoute = "/" }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
-  const [langOpen, setLangOpen] = useState(false);
-  const { language, setLanguage, t } = useLanguage();
-  const currentLanguage = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+  const { t } = useLanguage();
   const dropdownLabel = (itemKey, index, fallback) => t(DROPDOWN_LABEL_KEYS[itemKey])[index] ?? fallback;
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -217,7 +216,7 @@ export default function Header({ currentRoute = "/" }) {
 
       {/* ── Desktop ── */}
       <div className="hidden xl:flex items-center justify-between px-15 h-18 mx-auto w-full relative z-10 bg-white">
-        <a href="/" className="shrink-0" onClick={closeDropdown}>
+        <a href="/" className="shrink-0 notranslate" translate="no" onClick={closeDropdown}>
           <img
             src="/bi-logo.svg"
             alt={t("common.biGroup")}
@@ -487,50 +486,7 @@ export default function Header({ currentRoute = "/" }) {
           </AnimatePresence> */}
 
           {/* Language Switcher */}
-          <div className="relative" onMouseEnter={() => setLangOpen(true)} onMouseLeave={() => setLangOpen(false)}>
-            <button
-              className="flex items-center gap-1 uppercase whitespace-nowrap text-black hover:text-brand"
-              style={NAV_TEXT_STYLE}
-              aria-label={t("nav.language")}
-              aria-haspopup="listbox"
-              aria-expanded={langOpen}
-              onClick={() => setLangOpen(true)}
-            >
-              {currentLanguage.short}
-              <ChevronDown size={13} className={`transition-transform duration-300 ${langOpen ? "rotate-180" : ""}`} />
-            </button>
-            <AnimatePresence>
-              {langOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                  transition={{ duration: 0.35, ease: EASE_OUT }}
-                  className="absolute top-full right-0 mt-4 w-36 rounded-2xl bg-white p-2 border border-black/5"
-                  role="listbox"
-                  aria-label={t("nav.language")}
-                  style={{ boxShadow: "0 24px 48px -12px rgba(15,31,61,0.2)" }}
-                >
-                  {LANGUAGES.map((l) => (
-                    <button
-                      key={l.code}
-                      role="option"
-                      aria-selected={language === l.code}
-                      lang={l.code}
-                      onClick={() => { setLanguage(l.code); setLangOpen(false); }}
-                      className={`flex items-center justify-between w-full text-left px-4 py-2.5 rounded-xl text-small font-medium hover:bg-brand/5 hover:text-brand cursor-pointer ${
-                        language === l.code ? "text-brand bg-brand/5" : "text-ink-dark/85"
-                      }`}
-                      style={{ transition: "all 0.15s ease-out" }}
-                    >
-                      {l.label}
-                      {language === l.code && <Check size={14} />}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <LanguageSwitcher variant="dropdown" />
 
           {/* Search Toggle */}
           <div className="relative flex items-center">
@@ -567,7 +523,7 @@ export default function Header({ currentRoute = "/" }) {
 
       {/* ── Mobile Header ── */}
       <div className="xl:hidden flex items-center justify-between px-6 h-16 relative z-10 bg-white">
-        <a href="/" onClick={closeDropdown}>
+        <a href="/" className="notranslate" translate="no" onClick={closeDropdown}>
           <img
             src="/bi-logo.svg"
             alt={t("common.biGroup")}
@@ -663,23 +619,8 @@ export default function Header({ currentRoute = "/" }) {
                 )
               )}
 
-              <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
-                {LANGUAGES.map((l) => (
-                  <button
-                    key={l.code}
-                    lang={l.code}
-                    aria-pressed={language === l.code}
-                    onClick={() => setLanguage(l.code)}
-                    className="px-3 py-1.5 rounded-full text-[13px] font-semibold cursor-pointer"
-                    style={{
-                      background: language === l.code ? "var(--color-brand)" : "var(--color-cream)",
-                      color: language === l.code ? "#fff" : "var(--color-ink-dark)",
-                      transition: "all 0.2s ease-in-out",
-                    }}
-                  >
-                    {l.label}
-                  </button>
-                ))}
+              <div className="px-4 pt-3">
+                <LanguageSwitcher variant="pills" />
               </div>
             </div>
           </motion.div>

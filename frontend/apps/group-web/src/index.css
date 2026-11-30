@@ -106,52 +106,105 @@ a, button {
   }
 }
 
-/* ── Hindi (Devanagari) & Gujarati typography ─────────────────
-   Applied only when <html lang="hi"> or <html lang="gu"> (set by
-   LanguageContext). Latin fonts stay first so brand names and numbers
-   keep their look; Indic glyphs fall through to Noto. English is untouched. */
+/* ── Translated-page typography ───────────────────────────────
+   <html lang> is set by useGoogleTranslate (and by Google itself) when a
+   language is active. Latin fonts stay first so brand names and numbers keep
+   their look; other scripts fall through to the matching Noto font.
+   English is untouched. */
 html[lang="hi"] {
-  --font-sans: 'Public Sans', 'Noto Sans Devanagari', sans-serif;
-  --font-public-sans: 'Public Sans', 'Noto Sans Devanagari', sans-serif;
-  --font-inter: 'Inter', 'Noto Sans Devanagari', sans-serif;
-  --font-serif: 'PT Serif', 'Noto Serif Devanagari', Georgia, serif;
-  --font-pt-serif: 'PT Serif', 'Noto Serif Devanagari', Georgia, serif;
-  font-family: 'Public Sans', 'Noto Sans Devanagari', sans-serif;
+  --script-sans: 'Noto Sans Devanagari';
+  --script-serif: 'Noto Serif Devanagari';
 }
-
-html[lang="hi"] body {
-  font-family: 'Public Sans', 'Noto Sans Devanagari', Arial, sans-serif;
-}
-
-html[lang="hi"] :is(h1, h2, h3, h4, h5, h6) {
-  font-family: 'PT Serif', 'Noto Serif Devanagari', Georgia, serif;
-}
-
 html[lang="gu"] {
-  --font-sans: 'Public Sans', 'Noto Sans Gujarati', sans-serif;
-  --font-public-sans: 'Public Sans', 'Noto Sans Gujarati', sans-serif;
-  --font-inter: 'Inter', 'Noto Sans Gujarati', sans-serif;
-  --font-serif: 'PT Serif', 'Noto Serif Gujarati', Georgia, serif;
-  --font-pt-serif: 'PT Serif', 'Noto Serif Gujarati', Georgia, serif;
-  font-family: 'Public Sans', 'Noto Sans Gujarati', sans-serif;
+  --script-sans: 'Noto Sans Gujarati';
+  --script-serif: 'Noto Serif Gujarati';
 }
 
-html[lang="gu"] body {
-  font-family: 'Public Sans', 'Noto Sans Gujarati', Arial, sans-serif;
+html:is([lang="hi"], [lang="gu"]) {
+  --font-sans: 'Public Sans', var(--script-sans), sans-serif;
+  --font-public-sans: 'Public Sans', var(--script-sans), sans-serif;
+  --font-inter: 'Inter', var(--script-sans), sans-serif;
+  --font-serif: 'PT Serif', var(--script-serif), Georgia, serif;
+  --font-pt-serif: 'PT Serif', var(--script-serif), Georgia, serif;
+  font-family: 'Public Sans', var(--script-sans), sans-serif;
 }
 
-html[lang="gu"] :is(h1, h2, h3, h4, h5, h6) {
-  font-family: 'PT Serif', 'Noto Serif Gujarati', Georgia, serif;
+html:is([lang="hi"], [lang="gu"]) body {
+  font-family: 'Public Sans', var(--script-sans), Arial, sans-serif;
 }
 
-/* Room for Indic vowel marks above/below the line */
 html:is([lang="hi"], [lang="gu"]) :is(h1, h2, h3, h4, h5, h6) {
+  font-family: 'PT Serif', var(--script-serif), Georgia, serif;
+  /* Room for vowel marks above/below the line */
   line-height: 1.45 !important;
 }
 
-/* Wide tracking breaks Indic letter joins (e.g. the Devanagari shirorekha);
+/* Wide tracking breaks letter joins (e.g. the Devanagari shirorekha);
    long translated words may wrap instead of overflowing narrow screens */
 html:is([lang="hi"], [lang="gu"]) body * {
   letter-spacing: normal !important;
   overflow-wrap: break-word;
+}
+
+/* ── Google Translate: hide Google's own UI ──────────────────────
+   The site uses its own <LanguageSwitcher />; Google's widget only does
+   the translating, so everything visual it adds is hidden. */
+
+/* The widget container itself (kept in the DOM, its <select> is driven by code) */
+#google_translate_element {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+}
+
+/* Top "Translated to: ..." banner + "Powered by Google" gadget */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+body > .skiptranslate,
+.skiptranslate > iframe,
+iframe.skiptranslate,
+.goog-te-gadget,
+.goog-logo-link,
+.goog-te-balloon-frame,
+.goog-te-spinner-pos,
+.goog-te-menu-frame,
+/* Newer obfuscated class names for the banner, tooltip and spinner */
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-l4eHX-hSRGPd,
+.VIpgJd-yAWNEb-L7lbkb {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Google shifts the page down 40px for its banner */
+html,
+body {
+  top: 0 !important;
+}
+body {
+  position: static !important;
+}
+
+/* Hover tooltip ("Original text") and hover highlight on translated text */
+#goog-gt-tt,
+#goog-gt-vt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+.goog-text-highlight,
+.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q {
+  background: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* <font> wrappers Google inserts must not change the design's typography */
+font[style*="vertical-align: inherit"] {
+  vertical-align: inherit !important;
 }
