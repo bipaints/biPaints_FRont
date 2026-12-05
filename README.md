@@ -1,39 +1,51 @@
 # BI Group Platform
 
-Monorepo for the BI Group of Companies (Jodhpur, Rajasthan): the corporate website,
-the business storefronts, the admin panel, the driver app and one shared Django backend.
+One corporate website. Six business storefronts. One shared platform underneath.
 
-## Layout
+## Architecture
 
-```
-frontend/
-  apps/
-    group-web/     BI Group corporate website (React + Vite)
-    storefront/    (planned) one codebase serving all business storefronts, themed by domain
-    admin/         (planned) central admin panel
-    driver/        (planned) driver PWA
-  packages/        (planned) shared code: ui/, api-client/
-backend/           (planned) Django 5.2 project, PostgreSQL 16, Celery + Redis
-.github/workflows/ (planned) CI
-pnpm-workspace.yaml
+```mermaid
+flowchart TB
+    CORP["BI Group Corporate Website"]
+    CORP --> ENG["BI Engineering"] & HOM["BI Homeopathic"] & AGR["BI Agriculture"] & ELE["BI Electronics"] & MOD["BI Modular / Interiors"] & PNT["BI Paints"]
+    ENG & HOM & AGR & ELE & MOD & PNT --> PLATFORM["Shared Commerce & Operations Platform"]
+    ADMIN["Central Admin Panel"] <--> PLATFORM
+    PLATFORM --> DB[("Shared Database")]
 ```
 
-## Requirements
+- **Corporate Website** – group identity hub, no checkout.
+- **Storefronts** – own branding and domain, no separate backend.
+- **Shared Platform** – one backend for all businesses.
+- **Shared Database** – all data in one place, kept apart by business.
+- **Admin Panel** – manage every business from one screen.
 
-- Node.js >= 20.19
-- pnpm 10 (pinned in `package.json` → `packageManager`; enable with `corepack enable pnpm`)
+Adding a new business = adding a new storefront, not a new backend.
 
-## Frontend commands (run from the repo root)
+## How each business sells
+
+| Business | Type |
+|---|---|
+| BI Paints, BI Agriculture | B2C + B2B (consumers and dealers) |
+| BI Electronics, BI Modular / Interiors | B2C catalogue |
+| BI Homeopathic | Needs regulatory review before checkout |
+| BI Engineering | B2B enquiry / quote only, no cart |
+
+All six use the same commerce engine: catalog, pricing, cart, checkout, payments, inventory, delivery.
+
+## Folders
+
+```
+frontend/apps/group-web   Corporate website (React + Vite)
+backend/                  Shared backend
+deploy/                   Deployment config
+```
+
+## Run
 
 ```bash
-pnpm install              # install every JS workspace package
-pnpm dev:group-web        # corporate site on http://localhost:3000
-pnpm build:group-web      # production build → frontend/apps/group-web/dist
-pnpm build                # build every app/package that has a build script
+pnpm install
+pnpm dev:group-web     # http://localhost:3000
+pnpm build:group-web
 ```
 
-Run any script of one app with `pnpm --filter @bi/group-web <script>`.
-
-## Deployment notes
-
-- Vercel project for the corporate site: **Root Directory = `frontend/apps/group-web`**.
+Needs Node.js >= 20.19 and pnpm 10.
