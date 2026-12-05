@@ -1,5 +1,5 @@
 /**
- * googleTranslateProvider.js — translateProvider implementation backed by the
+ * googleTranslateProvider.ts — translateProvider implementation backed by the
  * free Google Translate Website Element (no API key).
  *
  * How it works
@@ -11,6 +11,8 @@
  * - On page load Google reads the cookie itself, so the language survives refresh.
  */
 
+import type { TranslateProvider } from "../translateProvider";
+
 const SCRIPT_ID = "google-translate-script";
 const SCRIPT_SRC = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
 const ELEMENT_ID = "google_translate_element";
@@ -21,14 +23,14 @@ const COMBO_TIMEOUT_MS = 5000;
 const APPLY_TIMEOUT_MS = 10000;
 
 let sourceLanguage = "en";
-let loadPromise = null; // module-level: survives StrictMode double effects & remounts
+let loadPromise: Promise<void> | null = null; // module-level: survives StrictMode double effects & remounts
 
 /* ── Cookie helpers ─────────────────────────────────────────── */
 
 const cookieDomains = () => {
   const host = window.location.hostname;
   // host-only cookie + ".example.com" (and ".www.example.com") variants
-  const domains = [null];
+  const domains: (string | null)[] = [null];
   if (host && host !== "localhost" && !/^[\d.]+$/.test(host)) {
     domains.push(`.${host}`);
     const parts = host.split(".");
@@ -37,33 +39,34 @@ const cookieDomains = () => {
   return domains;
 };
 
-const writeCookie = (value, expires) => {
+const writeCookie = (value: string, expires: string): void => {
   for (const domain of cookieDomains()) {
     document.cookie =
       `${COOKIE_NAME}=${value}; path=/; expires=${expires}; SameSite=Lax` + (domain ? `; domain=${domain}` : "");
   }
 };
 
-const setCookie = (code) => {
+const setCookie = (code: string): void => {
   const oneYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
   writeCookie(`/${sourceLanguage}/${code}`, oneYear);
 };
 
 const clearCookie = () => writeCookie("", "Thu, 01 Jan 1970 00:00:00 GMT");
 
-const readCookie = () => {
+const readCookie = (): string | null => {
   const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]*)/);
   if (!match) return null;
-  const code = decodeURIComponent(match[1]).split("/").pop();
+  const code = decodeURIComponent(match[1] ?? "").split("/").pop();
   return code && code !== sourceLanguage ? code : null;
 };
 
 /* ── DOM helpers ────────────────────────────────────────────── */
 
-const getCombo = () => document.querySelector(`#${ELEMENT_ID} select.goog-te-combo`);
+const getCombo = (): HTMLSelectElement | null =>
+  document.querySelector<HTMLSelectElement>(`#${ELEMENT_ID} select.goog-te-combo`);
 
-const ensureMountElement = () => {
-  // Normally rendered once by the root layout (App.jsx); create it as a fallback.
+const ensureMountElement = (): HTMLElement => {
+  // Normally rendered once by the root layout (App.tsx); create it as a fallback.
   let el = document.getElementById(ELEMENT_ID);
   if (!el) {
     el = document.createElement("div");
@@ -74,23 +77,24 @@ const ensureMountElement = () => {
   return el;
 };
 
-const waitFor = (check, timeoutMs, interval = 100) =>
+/** Polls `check` until it returns a truthy value (resolved) or the timeout passes (resolves null). */
+const waitFor = <T>(check: () => T, timeoutMs: number, interval = 100): Promise<NonNullable<T> | null> =>
   new Promise((resolve) => {
     const started = Date.now();
-    const tick = () => {
+    const tick = (): void => {
       const result = check();
-      if (result) return resolve(result);
+      if (result) return resolve(result as NonNullable<T>);
       if (Date.now() - started >= timeoutMs) return resolve(null);
       setTimeout(tick, interval);
     };
     tick();
   });
 
-const isTranslated = () => /\btranslated-(ltr|rtl)\b/.test(document.documentElement.className);
+const isTranslated = (): boolean => /\btranslated-(ltr|rtl)\b/.test(document.documentElement.className);
 
 /** Resolves when Google marks <html> as translated into `code`. */
-const waitForApplied = (code) =>
-  new Promise((resolve, reject) => {
+const waitForApplied = (code: string): Promise<void> =>
+  new Promise<void>((resolve, reject) => {
     const html = document.documentElement;
     const done = () => isTranslated() && (html.lang || "").toLowerCase().startsWith(code.toLowerCase());
     if (done()) return resolve();
@@ -100,25 +104,26 @@ const waitForApplied = (code) =>
     });
     const timer = setTimeout(() => finish(isTranslated()), APPLY_TIMEOUT_MS);
 
-    function finish(ok) {
+    function finish(ok: boolean): void {
       observer.disconnect();
       clearTimeout(timer);
-      ok ? resolve() : reject(new Error(`Translation to "${code}" was not applied`));
+      if (ok) resolve();
+      else reject(new Error(`Translation to "${code}" was not applied`));
     }
     observer.observe(html, { attributes: true, attributeFilter: ["class", "lang"] });
   });
 
-const fireChange = (combo, code) => {
+const fireChange = (combo: HTMLSelectElement, code: string): void => {
   combo.value = code;
   combo.dispatchEvent(new Event("change", { bubbles: true }));
 };
 
 /** Ask Google to show the original text without reloading. */
-const restoreOriginal = () => {
+const restoreOriginal = (): boolean => {
   // 1. The (hidden) banner iframe has a "Show original" button
-  for (const frame of document.querySelectorAll("iframe.skiptranslate, iframe.goog-te-banner-frame")) {
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>("iframe.skiptranslate, iframe.goog-te-banner-frame")) {
     try {
-      const btn = frame.contentDocument?.querySelector('[id$=".restore"], button[id*="restore"]');
+      const btn = frame.contentDocument?.querySelector<HTMLElement>('[id$=".restore"], button[id*="restore"]');
       if (btn) {
         btn.click();
         return true;
@@ -138,14 +143,14 @@ const restoreOriginal = () => {
 
 /* ── Provider ───────────────────────────────────────────────── */
 
-export const googleTranslateProvider = {
+export const googleTranslateProvider: TranslateProvider = {
   name: "google-website-translator",
 
   init({ sourceLanguage: source = "en", targetLanguages = [] } = {}) {
     sourceLanguage = source;
     if (loadPromise) return loadPromise;
 
-    loadPromise = new Promise((resolve, reject) => {
+    loadPromise = new Promise<void>((resolve, reject) => {
       if (typeof window === "undefined") return reject(new Error("No window"));
       ensureMountElement();
 
@@ -154,7 +159,9 @@ export const googleTranslateProvider = {
       window.googleTranslateElementInit = () => {
         try {
           ensureMountElement();
-          new window.google.translate.TranslateElement(
+          const TranslateElement = window.google?.translate?.TranslateElement;
+          if (!TranslateElement) throw new Error("Google Translate loaded without TranslateElement");
+          new TranslateElement(
             {
               pageLanguage: sourceLanguage,
               includedLanguages: targetLanguages.join(","),
@@ -204,7 +211,7 @@ export const googleTranslateProvider = {
       }
       // Last resort: cookie is cleared, so a reload shows the original page
       window.location.reload();
-      return new Promise(() => {});
+      return new Promise<void>(() => {});
     }
 
     setCookie(code);
@@ -212,7 +219,7 @@ export const googleTranslateProvider = {
     if (!combo) {
       // Widget not ready yet — Google applies the cookie on the next load
       window.location.reload();
-      return new Promise(() => {});
+      return new Promise<void>(() => {});
     }
     // Google fills the <select> options a moment after creating it.
     // An unsupported code never appears; waitForApplied then times out and rejects.

@@ -1003,4 +1003,7 @@ const en = {
   },
 };
 
+/** Shape of the site's text — used to type-check t() keys. */
+export type Messages = typeof en;
+
 export default en;

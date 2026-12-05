@@ -1,36 +1,46 @@
 /**
- * LanguageSwitcher.jsx — the site's own language buttons (Google's dropdown stays hidden).
+ * LanguageSwitcher.tsx — the site's own language buttons (Google's dropdown stays hidden).
  *
  *   <LanguageSwitcher variant="dropdown" />   desktop header
  *   <LanguageSwitcher variant="pills" />      mobile menu
  *
- * Languages come from src/i18n/languages.js. The whole switcher is marked
+ * Languages come from src/i18n/languages.ts. The whole switcher is marked
  * translate="no" so the language names are never translated themselves.
  */
 
-import React, { useState } from "react";
+import { useState } from "react";
+import type { CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Check, Loader2 } from "lucide-react";
 import { EASE_OUT } from "../lib/motion";
 import { useGoogleTranslate } from "../i18n/useGoogleTranslate";
 
-const NAV_TEXT_STYLE = { fontSize: 14, fontWeight: 700, lineHeight: "20px" };
+const NAV_TEXT_STYLE: CSSProperties = { fontSize: 14, fontWeight: 700, lineHeight: "20px" };
 
-export default function LanguageSwitcher({ variant = "dropdown", onSelect }) {
+export interface LanguageSwitcherProps {
+  /** "dropdown" for the desktop header, "pills" for the mobile menu */
+  variant?: "dropdown" | "pills";
+  /** Called after a language is chosen (e.g. to close the mobile menu) */
+  onSelect?: (code: string) => void;
+}
+
+export default function LanguageSwitcher({ variant = "dropdown", onSelect }: LanguageSwitcherProps) {
   const { language, pendingLanguage, isTranslating, isAvailable, languages, setLanguage } = useGoogleTranslate();
   const [open, setOpen] = useState(false);
 
   const shown = pendingLanguage || language;
-  const current = languages.find((l) => l.code === shown) || languages[0];
+  const sourceLanguage = languages[0];
+  if (!sourceLanguage) throw new Error("LANGUAGES in src/i18n/languages.ts must not be empty");
+  const current = languages.find((l) => l.code === shown) ?? sourceLanguage;
   const unavailableTitle = "Translation is currently unavailable";
 
-  const choose = (code) => {
+  const choose = (code: string) => {
     setLanguage(code);
     setOpen(false);
     onSelect?.(code);
   };
 
-  const isDisabled = (code) => !isAvailable && code !== languages[0].code;
+  const isDisabled = (code: string) => !isAvailable && code !== sourceLanguage.code;
 
   if (variant === "pills") {
     return (

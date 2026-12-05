@@ -1,0 +1,38 @@
+{
+  // Type-checking only — Vite (esbuild/oxc) does the actual transpiling, so
+  // `tsc` never emits files. Run with `pnpm typecheck`.
+  //
+  // Gradual migration: .ts/.tsx files are checked strictly; existing .js/.jsx
+  // files are still compiled and imported (allowJs) but not type-checked
+  // (checkJs: false). Convert a file to .ts/.tsx to opt it into checking.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+
+    // Error prevention
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    // Mirrors the '@' alias in vite.config.js
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

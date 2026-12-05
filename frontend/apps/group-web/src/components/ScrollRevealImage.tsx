@@ -1,4 +1,5 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
+import type { ReactNode } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 
 // Wraps a card's image with a one-way, scroll-scrubbed "opening" reveal: as
@@ -9,8 +10,14 @@ import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useT
 // it. Drop this directly inside an existing `relative overflow-hidden`
 // sized box in place of the raw <img>; it fills that box (`absolute
 // inset-0`) with zero layout impact — card size/position never change.
-export default function ScrollRevealImage({ children, className }) {
-  const ref = useRef(null);
+export interface ScrollRevealImageProps {
+  children: ReactNode;
+  /** Extra classes for the outer absolutely-positioned box */
+  className?: string;
+}
+
+export default function ScrollRevealImage({ children, className }: ScrollRevealImageProps) {
+  const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "start 0.4"] });
   const maxProgress = useMotionValue(0);
   useMotionValueEvent(scrollYProgress, "change", (latest) => {

@@ -9,6 +9,7 @@
     "dev": "pnpm --filter @bi/group-web dev",
     "dev:group-web": "pnpm --filter @bi/group-web dev",
     "build:group-web": "pnpm --filter @bi/group-web build",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck"
   }
 }

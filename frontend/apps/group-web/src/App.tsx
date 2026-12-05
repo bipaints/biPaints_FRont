@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import type { ComponentType } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import ImpactVision from './components/ImpactVision';
@@ -25,7 +26,7 @@ import Careers from './pages/Careers';
 import { useLanguage } from './context/LanguageContext';
 
 // Simple path → page routes (no hash/legacy handling needed).
-const PAGE_ROUTES = {
+const PAGE_ROUTES: Record<string, ComponentType | undefined> = {
   '/bi-foundation': BiFoundation,
   '/products': Businesses,
   '/businesses': Businesses, // alias — homepage "View All Businesses" links here
@@ -51,7 +52,7 @@ const PAGE_ROUTES = {
  */
 function App() {
   // Normalize current pathname and detect route
-  const getInitialRoute = () => {
+  const getInitialRoute = (): string => {
     if (typeof window === 'undefined') return '/';
     const path = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
     if (path === '/about/achievements') {
@@ -72,7 +73,7 @@ function App() {
     return path;
   };
 
-  const [currentRoute, setCurrentRoute] = useState(getInitialRoute);
+  const [currentRoute, setCurrentRoute] = useState<string>(getInitialRoute);
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -95,7 +96,7 @@ function App() {
     };
 
     // Helper function for offset smooth scrolling without navbar occlusion
-    const scrollToTarget = (targetId) => {
+    const scrollToTarget = (targetId: string | undefined) => {
       if (!targetId) return;
       const el = document.getElementById(targetId);
       if (!el) return;
@@ -112,7 +113,9 @@ function App() {
     };
 
     // Global click listener to intercept internal client-side navigation
-    const handleDocumentClick = (e) => {
+    const handleDocumentClick = (e: MouseEvent) => {
+      // Clicks can land on non-Element targets (e.g. text nodes, document)
+      if (!(e.target instanceof Element)) return;
       const anchor = e.target.closest('a');
       if (!anchor) return;
       const href = anchor.getAttribute('href');
