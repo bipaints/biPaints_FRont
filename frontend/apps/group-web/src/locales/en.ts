@@ -85,6 +85,7 @@ const en = {
       consentText: "I consent to my e-mail address being used in accordance with our {link}.",
       consentLink: "privacy policy",
       subscribe: "Subscribe",
+      sending: "Sending…",
       success: "Thank you for subscribing to BI Insider!",
       errors: {
         name: "Please enter your name.",

@@ -1,0 +1,24 @@
+# BI Paints website API - Python 3.11+
+# Exact versions = the same code behaves the same on your laptop, Render and Lightsail.
+# Install:  pip install -r requirements.txt
+
+# Web framework + server
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+# Process manager for production on Lightsail (does not run on Windows, so skipped there)
+gunicorn==27.0.1; sys_platform != "win32"
+uvicorn-worker==0.4.0; sys_platform != "win32"
+
+# Settings & validation
+pydantic[email]==2.14.4
+pydantic-settings==2.16.4
+
+# Rate limiting
+slowapi==0.1.10
+
+# Email: HTML templates + HTTP client for the Brevo API
+Jinja2==3.1.6
+httpx==0.29.0
+
+# Tests (pytest + FastAPI's TestClient, which uses httpx above)
+pytest==9.2.0

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+  Plain HTML + JavaScript version of the BI Paints Subscribe / Contact form.
+  No React, no build step: open it in a browser or drop it on any static host.
+
+  WHERE IS THE API URL?
+  Plain HTML has no build step, so Vite's VITE_API_URL does not exist here.
+  Instead the URL is read from ONE place: the <meta name="api-url"> tag below.
+  Change it per environment (local / Render / api.bipaints.com).
+  For quick testing you can also override it in the address bar:
+    subscribe-form.html?api=http://localhost:8000
+
+  To test locally:
+    1. Start the backend (uvicorn app.main:app --reload) on port 8000
+    2. Serve this folder:  python -m http.server 5500   (from frontend/examples)
+    3. Add http://localhost:5500 to ALLOWED_ORIGINS in backend/.env, restart uvicorn
+    4. Open http://localhost:5500/subscribe-form.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="api-url" content="http://localhost:8000" />
+    <title>Contact BI Paints</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 32px 16px; background: #f4f7fb; font-family: Arial, Helvetica, sans-serif; color: #0f1f3d; }
+      form { max-width: 560px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; display: flex; flex-direction: column; gap: 14px; }
+      h1 { margin: 0 0 4px; font-size: 24px; }
+      label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+      input, textarea { font: inherit; font-weight: 400; padding: 12px 14px; border: 1px solid #d1c9b8; border-radius: 8px; }
+      input:focus, textarea:focus { outline: none; border-color: #1a5276; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+      button { align-self: flex-start; padding: 12px 32px; border: 0; border-radius: 8px; background: #1a5276; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+      button:disabled { opacity: 0.6; cursor: wait; }
+      .msg { margin: 0; font-size: 14px; font-weight: 600; }
+      .msg.success { color: #1a5276; }
+      .msg.error { color: #b91c1c; }
+      /* Honeypot: moved off-screen so people never see it; bots still fill it. */
+      .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <form id="subscribe-form">
+      <h1>Contact BI Paints</h1>
+
+      <div class="hp" aria-hidden="true">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <label>Name *
+        <input name="name" required minlength="2" maxlength="100" placeholder="First and last name" />
+      </label>
+      <label>Email *
+        <input type="email" name="email" required placeholder="you@example.com" />
+      </label>
+      <div class="row">
+        <label>Phone
+          <input type="tel" name="phone" inputmode="tel" placeholder="+91XXXXXXXXXX" />
+        </label>
+        <label>City
+          <input name="city" maxlength="100" placeholder="Jodhpur" />
+        </label>
+      </div>
+      <label>Your query *
+        <textarea name="query" required minlength="5" maxlength="2000" rows="5" placeholder="Tell us what you need"></textarea>
+      </label>
+
+      <button type="submit">Submit</button>
+      <p id="form-message" class="msg" role="status" aria-live="polite"></p>
+    </form>
+
+    <script>
+      // 1) Find the API URL: ?api=... in the address bar wins, else the <meta> tag.
+      const params = new URLSearchParams(window.location.search);
+      const API_URL = (params.get("api") || document.querySelector('meta[name="api-url"]').content).replace(/\/+$/, "");
+
+      const form = document.getElementById("subscribe-form");
+      const button = form.querySelector("button[type=submit]");
+      const messageBox = document.getElementById("form-message");
+
+      function showMessage(text, type) {
+        messageBox.textContent = text; // textContent = safe, never runs HTML
+        messageBox.className = "msg " + type;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault(); // stop the browser from reloading the page
+
+        // 2) Read all fields into a plain object: { name: "...", email: "...", ... }
+        const data = Object.fromEntries(new FormData(form));
+        // Optional fields: send nothing instead of an empty string
+        if (!data.phone) delete data.phone;
+        if (!data.city) delete data.city;
+
+        // 3) Disable the button so the user cannot submit twice
+        button.disabled = true;
+        button.textContent = "Sending…";
+        showMessage("", "");
+
+        // Render's free plan can take ~50 s to wake up, so allow 60 s.
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 60000);
+
+        try {
+          const response = await fetch(API_URL + "/api/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+            signal: controller.signal,
+          });
+          const result = await response.json().catch(() => ({}));
+
+          if (response.ok && result.success) {
+            showMessage(result.message, "success");
+            form.reset(); // 4) clear the form only on success
+          } else if (result.errors && result.errors.length) {
+            // 422: show the first field problem, e.g. "email: value is not a valid email address"
+            const first = result.errors[0];
+            showMessage(first.field + ": " + first.message, "error");
+          } else {
+            showMessage(result.message || "Something went wrong. Please try again.", "error");
+          }
+        } catch (err) {
+          // Network problem, CORS block, or timeout
+          showMessage("Could not reach the server. Please try again or email info@bipaints.com.", "error");
+        } finally {
+          clearTimeout(timer);
+          button.disabled = false;
+          button.textContent = "Submit";
+        }
+      });
+    </script>
+  </body>
+</html>

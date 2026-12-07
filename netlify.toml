@@ -10,6 +10,11 @@
 [build.environment]
   # Vite 8 requires Node 20.19+ (see "engines" in package.json)
   NODE_VERSION = "22"
+  # VITE_API_URL (address of the FastAPI backend) is NOT set here on purpose:
+  # set it in Netlify -> Site configuration -> Environment variables, e.g.
+  #   VITE_API_URL = https://bipaints-api.onrender.com   (now)
+  #   VITE_API_URL = https://api.bipaints.com            (after AWS move)
+  # Vite reads it at BUILD time, so redeploy after changing it.
 
 # The app does its own routing (/about, /what-we-do, ...). Send every
 # unknown path to index.html so deep links and page refreshes don't 404.

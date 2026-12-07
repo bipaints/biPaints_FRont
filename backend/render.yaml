@@ -1,0 +1,53 @@
+# Render "Blueprint" for the BI Paints API.
+#
+# You can either:
+#   a) create the Web Service by hand in the Render dashboard (see README), or
+#   b) Render -> New -> Blueprint -> pick this repo, and set the
+#      "Blueprint path" to backend/render.yaml (default is the repo root).
+#
+# IMPORTANT: Render's FREE plan blocks outbound SMTP ports (25, 465, 587)
+# since Sept 2025. So on Render free we send through Brevo's HTTPS API
+# (port 443). On AWS Lightsail we switch back to Zoho SMTP: only the
+# environment variables change, not the code.
+#
+# Nothing in the Python code depends on Render. This file only tells Render
+# how to build and start the app.
+
+services:
+  - type: web
+    name: bipaints-api
+    runtime: python
+    plan: free
+    region: singapore            # closest Render region to India
+    rootDir: backend             # monorepo: the API lives in backend/
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers: read the real visitor IP from Render's proxy (needed
+    # for the per-IP rate limit). $PORT is provided by Render.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: EMAIL_TO
+        value: info@bipaints.com
+      - key: EMAIL_FROM_NAME
+        value: BI Paints Website
+      - key: SEND_AUTO_REPLY
+        value: "false"
+      - key: RATE_LIMIT
+        value: 5/10minutes
+      # sync: false = Render asks you to type the value in the dashboard.
+      # Secrets and site-specific values are never stored in Git.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: EMAIL_FROM          # a sender verified in Brevo, e.g. info@bipaints.com
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false

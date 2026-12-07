@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { fadeUp, staggerContainer, viewportOnce } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
+import { submitSubscribe } from "../lib/subscribeApi";
 
 // Link/label text lives in src/locales (footer.*), paired by index
 
@@ -38,6 +39,9 @@ const BOTTOM_LINKS = [
   { label: "Privacy Policy", href: "/privacy", accent: false },
 ];
 
+// "website" is the hidden honeypot field (see the form below)
+const EMPTY_FORM = { name: "", email: "", industry: "", consent: false, website: "" };
+
 const INDUSTRIES = ["Paints & Coatings", "Wellness", "Fashion & Lifestyle", "Modular Kitchens", "Other"];
 
 const SvgFacebook = () => (
@@ -66,14 +70,38 @@ const SOCIALS = [
 
 export default function Footer() {
   const { t } = useLanguage();
-  const [form, setForm] = useState({ name: "", email: "", industry: "", consent: false });
-  const [subscribed, setSubscribed] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  // "idle" | "sending" | "success" | "error"
+  const [status, setStatus] = useState("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+  const subscribed = status === "success";
+  // Typing again hides an old success/error message (but never interrupts "sending").
+  const clearStatus = () => setStatus((s) => (s === "sending" ? s : "idle"));
   const industries = t("footer.newsletter.industries");
 
-  const handleSubmit = (e) => {
+  // Sends the newsletter form to the backend (POST /api/subscribe), which
+  // emails it to info@bipaints.com. The API needs a "query" text, so we
+  // describe the subscription there.
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setForm({ name: "", email: "", industry: "", consent: false });
-    setSubscribed(true);
+    if (status === "sending") return; // ignore double clicks
+    setStatus("sending");
+    setErrorMessage("");
+
+    const result = await submitSubscribe({
+      name: form.name,
+      email: form.email,
+      query: `Newsletter subscription (BI Insider). Preferred industry: ${form.industry || "Not specified"}.`,
+      website: form.website, // honeypot, empty for real visitors
+    });
+
+    if (result.ok) {
+      setForm(EMPTY_FORM); // reset only on success
+      setStatus("success");
+    } else {
+      setErrorMessage(result.message);
+      setStatus("error");
+    }
   };
 
   // Browser validation messages (English; browsers show these outside the page DOM)
@@ -100,12 +128,27 @@ export default function Footer() {
           </p>
 
           <form onSubmit={handleSubmit} className="lg:flex-1 flex flex-col" style={{ gap: 16 }}>
+            {/* Honeypot: hidden from people, but spam bots fill it in. The
+                backend silently drops any submission where it has a value. */}
+            <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+              <label>
+                Website
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
+                />
+              </label>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: 16 }}>
               <input
                 type="text"
                 placeholder={t("footer.newsletter.namePlaceholder")}
                 value={form.name}
-                onChange={(e) => { clearMessage(e); setSubscribed(false); setForm((f) => ({ ...f, name: e.target.value })); }}
+                onChange={(e) => { clearMessage(e); clearStatus(); setForm((f) => ({ ...f, name: e.target.value })); }}
                 onInvalid={invalidMessage("name")}
                 required
                 className="bg-white outline-none placeholder:text-[#999] focus:border-brand"
@@ -115,7 +158,7 @@ export default function Footer() {
                 type="email"
                 placeholder={t("footer.newsletter.emailPlaceholder")}
                 value={form.email}
-                onChange={(e) => { clearMessage(e); setSubscribed(false); setForm((f) => ({ ...f, email: e.target.value })); }}
+                onChange={(e) => { clearMessage(e); clearStatus(); setForm((f) => ({ ...f, email: e.target.value })); }}
                 onInvalid={invalidMessage("email")}
                 required
                 className="bg-white outline-none placeholder:text-[#999] focus:border-brand"
@@ -171,15 +214,22 @@ export default function Footer() {
 
               <button
                 type="submit"
-                className="shrink-0 hover:bg-brand-dark cursor-pointer"
+                disabled={status === "sending"}
+                aria-busy={status === "sending"}
+                className="shrink-0 hover:bg-brand-dark cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                 style={{ padding: "14px 32px", borderRadius: 8, fontSize: 15, fontWeight: 600, color: "#fff", background: "#1a5276" }}
               >
-                {t("footer.newsletter.subscribe")}
+                {status === "sending" ? t("footer.newsletter.sending") : t("footer.newsletter.subscribe")}
               </button>
             </div>
             {subscribed && (
               <p role="status" style={{ fontSize: 13, color: "#1a5276", fontWeight: 600 }}>
                 {t("footer.newsletter.success")}
+              </p>
+            )}
+            {status === "error" && (
+              <p role="alert" style={{ fontSize: 13, color: "#b91c1c", fontWeight: 600 }}>
+                {errorMessage}
               </p>
             )}
           </form>

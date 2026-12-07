@@ -1,0 +1,38 @@
+# systemd service for the BI Paints API on AWS Lightsail (Ubuntu).
+#
+# Install:
+#   sudo cp /home/ubuntu/bipaints/deploy/lightsail/bipaints-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now bipaints-api
+#
+# Useful commands:
+#   sudo systemctl status bipaints-api        # is it running?
+#   sudo systemctl restart bipaints-api       # after git pull / .env change
+#   sudo journalctl -u bipaints-api -f        # live logs (Ctrl+C to exit)
+#
+# The app reads its settings from backend/.env (WorkingDirectory below).
+
+[Unit]
+Description=BI Paints API (FastAPI, Gunicorn + Uvicorn workers)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/bipaints/backend
+# 2 workers suit a 1 GB instance. Listen only on localhost: Nginx is the
+# public door and forwards requests here. Gunicorn trusts X-Forwarded-For
+# from 127.0.0.1 (Nginx) by default, so the rate limiter sees real IPs.
+ExecStart=/home/ubuntu/bipaints/backend/.venv/bin/gunicorn app.main:app \
+    --workers 2 \
+    --worker-class uvicorn_worker.UvicornWorker \
+    --bind 127.0.0.1:8000 \
+    --timeout 60 \
+    --access-logfile - \
+    --error-logfile -
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

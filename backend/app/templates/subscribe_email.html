@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+  Email sent to the BI Paints team for every form submission.
+  Rendered by Jinja2 with autoescape ON, so anything the customer types
+  (e.g. <script>) is shown as plain text, never run as HTML.
+  Email clients ignore <style> blocks, so all styles are inline.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>New query from {{ name }}</title>
+  </head>
+  <body style="margin:0; padding:0; background:#f4f7fb; font-family:Arial, Helvetica, sans-serif; color:#0f1f3d;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7fb; padding:24px 0;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background:#ffffff; border-radius:8px; overflow:hidden;">
+            <tr>
+              <td style="background:#1a5276; padding:20px 24px; color:#ffffff;">
+                <div style="font-size:20px; font-weight:bold;">New Subscribe / Query</div>
+                <div style="font-size:13px; opacity:0.85; margin-top:4px;">BI Paints Website &middot; {{ submitted_at }}</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px; line-height:1.5;">
+                  <tr>
+                    <td style="padding:8px 0; width:120px; color:#6b7280; vertical-align:top;">Name</td>
+                    <td style="padding:8px 0; font-weight:bold;">{{ name }}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px 0; color:#6b7280; vertical-align:top;">Email</td>
+                    <td style="padding:8px 0;"><a href="mailto:{{ email }}" style="color:#1a5276;">{{ email }}</a></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px 0; color:#6b7280; vertical-align:top;">Phone</td>
+                    <td style="padding:8px 0;">
+                      {% if phone %}<a href="tel:{{ phone }}" style="color:#1a5276;">{{ phone }}</a>{% else %}&mdash;{% endif %}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px 0; color:#6b7280; vertical-align:top;">City</td>
+                    <td style="padding:8px 0;">{{ city or "—" }}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px 0; color:#6b7280; vertical-align:top;">Submitted</td>
+                    <td style="padding:8px 0;">{{ submitted_at }}</td>
+                  </tr>
+                </table>
+
+                <div style="margin-top:16px; font-size:13px; color:#6b7280;">Query</div>
+                <div style="margin-top:6px; padding:16px; background:#f4f7fb; border-left:4px solid #c8963e; border-radius:4px; font-size:14px; line-height:1.6; white-space:pre-wrap;">{{ query }}</div>
+
+                <p style="margin-top:24px; font-size:13px; color:#6b7280;">
+                  Tip: just press <strong>Reply</strong> &mdash; your reply goes straight to the customer.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 24px; background:#f4f7fb; font-size:12px; color:#9ca3af;">
+                Sent automatically by the BI Paints website contact form.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
