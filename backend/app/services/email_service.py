@@ -192,6 +192,34 @@ def _send_brevo(email: OutgoingEmail, settings: Settings) -> None:
         raise EmailSendError(f"Brevo returned {response.status_code}: {response.text[:300]}")
 
 
+def _send_resend(email: OutgoingEmail, settings: Settings) -> None:
+    """Send through Resend's HTTPS API (port 443, works where SMTP is blocked).
+
+    Test mode (no verified domain): sender is onboarding@resend.dev and Resend
+    only delivers to the email address of your own Resend account.
+    """
+    payload: dict = {
+        "from": formataddr((settings.EMAIL_FROM_NAME, settings.sender_email)),
+        "to": [email.to],
+        "subject": email.subject,
+        "html": email.html,
+        "text": email.text,
+    }
+    if email.reply_to:
+        payload["reply_to"] = email.reply_to
+
+    headers = {"Authorization": f"Bearer {settings.RESEND_API_KEY.get_secret_value()}"}
+    try:
+        response = httpx.post(settings.RESEND_API_URL, json=payload, headers=headers, timeout=settings.EMAIL_TIMEOUT)
+    except httpx.HTTPError as exc:
+        raise EmailSendError(f"Resend request failed: {exc!r}") from exc
+
+    if response.status_code >= 400:
+        # Resend's error body explains the problem (e.g. "You can only send
+        # testing emails to your own email address"). It never contains our key.
+        raise EmailSendError(f"Resend returned {response.status_code}: {response.text[:300]}")
+
+
 def _send_console(email: OutgoingEmail, settings: Settings) -> None:
     """Development mode: do not send, just print the email to the logs."""
     logger.info(
@@ -206,6 +234,7 @@ def _send_console(email: OutgoingEmail, settings: Settings) -> None:
 _PROVIDERS = {
     "smtp": _send_smtp,
     "brevo": _send_brevo,
+    "resend": _send_resend,
     "console": _send_console,
 }
 

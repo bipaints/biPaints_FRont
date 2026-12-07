@@ -47,8 +47,9 @@ class Settings(BaseSettings):
     # ---- Email (common) ----------------------------------------------------
     # "smtp"    -> Gmail / Zoho / Hostinger via SMTP
     # "brevo"   -> Brevo HTTPS API (use if the host blocks SMTP ports)
+    # "resend"  -> Resend HTTPS API (free 3,000/month; easiest for testing)
     # "console" -> do not send; just print the email to the logs (local dev)
-    EMAIL_PROVIDER: Literal["smtp", "brevo", "console"] = "console"
+    EMAIL_PROVIDER: Literal["smtp", "brevo", "resend", "console"] = "console"
     EMAIL_TO: EmailStr = "info@bipaints.com"
     # Sender address. For SMTP it must be the mailbox you log in with (or an
     # alias of it). If empty, SMTP_USERNAME is used.
@@ -72,6 +73,10 @@ class Settings(BaseSettings):
     BREVO_API_KEY: SecretStr = SecretStr("")
     BREVO_API_URL: str = "https://api.brevo.com/v3/smtp/email"
 
+    # ---- Resend ------------------------------------------------------------
+    RESEND_API_KEY: SecretStr = SecretStr("")
+    RESEND_API_URL: str = "https://api.resend.com/emails"
+
     # ---- Helpers -----------------------------------------------------------
     @property
     def allowed_origins_list(self) -> list[str]:
@@ -80,7 +85,13 @@ class Settings(BaseSettings):
 
     @property
     def sender_email(self) -> str:
-        return self.EMAIL_FROM or self.SMTP_USERNAME
+        if self.EMAIL_FROM:
+            return self.EMAIL_FROM
+        if self.EMAIL_PROVIDER == "resend":
+            # Resend's shared test sender: works without verifying a domain,
+            # but then Resend only delivers to YOUR OWN Resend account email.
+            return "onboarding@resend.dev"
+        return self.SMTP_USERNAME
 
     @model_validator(mode="after")
     def check_provider_settings(self) -> "Settings":
@@ -102,6 +113,9 @@ class Settings(BaseSettings):
                 missing.append("BREVO_API_KEY")
             if not self.EMAIL_FROM:
                 missing.append("EMAIL_FROM")
+        elif self.EMAIL_PROVIDER == "resend":
+            if not self.RESEND_API_KEY.get_secret_value():
+                missing.append("RESEND_API_KEY")
         if missing:
             raise ValueError(
                 f"EMAIL_PROVIDER={self.EMAIL_PROVIDER} needs these environment "

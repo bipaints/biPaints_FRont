@@ -177,6 +177,33 @@ def test_brevo_error_status_raises(monkeypatch, submission):
         email_service.send_email(build_team_email(submission, settings, "now"), settings)
 
 
+def test_resend_sends_correct_payload(monkeypatch, submission):
+    fake_post = MagicMock(return_value=httpx.Response(200, json={"id": "x"}))
+    monkeypatch.setattr(email_service.httpx, "post", fake_post)
+
+    # No EMAIL_FROM -> Resend's shared test sender is used
+    settings = make_settings(EMAIL_PROVIDER="resend", EMAIL_FROM="", RESEND_API_KEY=SecretStr("re_test"))
+    email_service.send_email(build_team_email(submission, settings, "now"), settings)
+
+    kwargs = fake_post.call_args.kwargs
+    assert kwargs["headers"]["Authorization"] == "Bearer re_test"
+    assert "onboarding@resend.dev" in kwargs["json"]["from"]
+    assert kwargs["json"]["to"] == ["info@bipaints.com"]
+    assert kwargs["json"]["reply_to"] == "ramesh@example.com"
+
+
+def test_resend_error_status_raises(monkeypatch, submission):
+    monkeypatch.setattr(email_service.httpx, "post", MagicMock(return_value=httpx.Response(403, text="forbidden")))
+    settings = make_settings(EMAIL_PROVIDER="resend", RESEND_API_KEY=SecretStr("bad"))
+    with pytest.raises(EmailSendError, match="403"):
+        email_service.send_email(build_team_email(submission, settings, "now"), settings)
+
+
+def test_missing_resend_key_fails_at_startup():
+    with pytest.raises(ValueError, match="RESEND_API_KEY"):
+        make_settings(EMAIL_PROVIDER="resend")
+
+
 def test_missing_smtp_password_fails_at_startup():
     with pytest.raises(ValueError, match="SMTP_PASSWORD"):
         make_settings(EMAIL_PROVIDER="smtp", SMTP_HOST="smtp.example.com", SMTP_USERNAME="a@b.com")

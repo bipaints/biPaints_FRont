@@ -213,7 +213,8 @@ change; `app/services/email_service.py` handles all of them.
 | Where the backend runs | Use |
 |---|---|
 | Your laptop | `console` (no mail) or `smtp` (Zoho) |
-| Render **free** plan | `brevo` — Render free blocks SMTP ports 25/465/587 |
+| Render **free** plan (testing) | `resend` — Render free blocks SMTP ports 25/465/587 |
+| Render **free** plan (production) | `brevo` or `resend` with your verified domain |
 | AWS Lightsail | `smtp` (Zoho) — ports 465/587 work there |
 
 ### 3.1 Zoho Mail (SMTP) — our main option
@@ -293,7 +294,31 @@ BREVO_API_KEY=xkeysib-....
 EMAIL_FROM=info@bipaints.com     # must be the verified sender
 ```
 
-### 3.5 Auto-reply to the customer
+### 3.5 Resend (HTTPS API) — easiest free option for TESTING
+
+Free plan: 3,000 emails/month (100/day). No sender or domain verification
+needed for testing.
+
+1. Sign up at resend.com **with `info@bipaints.com`** (the inbox that should
+   receive the form mails). Confirm the sign-up mail in Zoho.
+2. **API Keys → Create API Key** → permission "Sending access" → copy it (`re_...`).
+3. `.env` (or Render's environment variables):
+
+```ini
+EMAIL_PROVIDER=resend
+RESEND_API_KEY=re_....
+EMAIL_TO=info@bipaints.com
+EMAIL_FROM=                      # empty = onboarding@resend.dev (test sender)
+SEND_AUTO_REPLY=false            # test mode can't mail customers, see below
+```
+
+**Test-mode limit:** without a verified domain, Resend only delivers to the
+email address you signed up with. That is fine for the team email
+(`EMAIL_TO=info@bipaints.com`), but auto-replies to customers would fail
+(the team email still arrives; the failure is only logged). For production,
+verify `bipaints.com` under **Domains** and set `EMAIL_FROM=info@bipaints.com`.
+
+### 3.6 Auto-reply to the customer
 
 `SEND_AUTO_REPLY=true` also sends "Thank you, we received your query" to the
 customer. If the auto-reply fails, the customer still sees success (the team
@@ -323,13 +348,15 @@ email already went out); the failure is only logged.
 ```
 PYTHON_VERSION=3.12.8
 ENVIRONMENT=production
-EMAIL_PROVIDER=brevo
-BREVO_API_KEY=<your key>
-EMAIL_FROM=info@bipaints.com
+EMAIL_PROVIDER=resend                     # testing (see 3.5); or brevo (see 3.4)
+RESEND_API_KEY=<your re_... key>
 EMAIL_TO=info@bipaints.com
 SEND_AUTO_REPLY=false
 ALLOWED_ORIGINS=http://localhost:3000     # update after step 5 with the Netlify URL
 ```
+
+Using Brevo instead: `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY=...`,
+`EMAIL_FROM=info@bipaints.com` (verified sender).
 
 5. **Advanced → Health Check Path** = `/health`.
 6. **Create Web Service**. Wait for "Live", then open

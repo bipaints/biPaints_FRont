@@ -33,8 +33,10 @@ services:
         value: production
       - key: LOG_LEVEL
         value: INFO
+      # Testing: resend (free, no domain setup). Switch to brevo, or to smtp
+      # on a paid plan / Lightsail, for production.
       - key: EMAIL_PROVIDER
-        value: brevo
+        value: resend
       - key: EMAIL_TO
         value: info@bipaints.com
       - key: EMAIL_FROM_NAME
@@ -47,7 +49,7 @@ services:
       # Secrets and site-specific values are never stored in Git.
       - key: ALLOWED_ORIGINS
         sync: false
-      - key: EMAIL_FROM          # a sender verified in Brevo, e.g. info@bipaints.com
+      - key: RESEND_API_KEY
         sync: false
-      - key: BREVO_API_KEY
-        sync: false
+      # Brevo instead of Resend? Set EMAIL_PROVIDER=brevo and add
+      # BREVO_API_KEY + EMAIL_FROM (a sender verified in Brevo).
