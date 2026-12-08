@@ -77,19 +77,21 @@ const en = {
 
   footer: {
     newsletter: {
-      heading: "Subscribe to BI Insider and get the latest industry updates",
+      heading: "Have a question? Write to us and we'll reply by e-mail",
       namePlaceholder: "First and last name",
       emailPlaceholder: "Your e-mail address",
-      industryPlaceholder: "Choose your preferred…",
+      industryPlaceholder: "Choose a topic…",
+      messagePlaceholder: "Write your message…",
       industries: ["Paints & Coatings", "Wellness", "Fashion & Lifestyle", "Modular Kitchens", "Other"],
       consentText: "I consent to my e-mail address being used in accordance with our {link}.",
       consentLink: "privacy policy",
-      subscribe: "Subscribe",
+      subscribe: "Send Message",
       sending: "Sending…",
-      success: "Thank you for subscribing to BI Insider!",
+      success: "Thank you! Your message has been sent. We'll reply to your e-mail soon.",
       errors: {
         name: "Please enter your name.",
         email: "Please enter a valid e-mail address.",
+        message: "Please write a message (at least 5 characters).",
         consent: "Please accept the privacy policy to continue.",
       },
     },

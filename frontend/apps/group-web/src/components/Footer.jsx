@@ -40,7 +40,11 @@ const BOTTOM_LINKS = [
 ];
 
 // "website" is the hidden honeypot field (see the form below)
-const EMPTY_FORM = { name: "", email: "", industry: "", consent: false, website: "" };
+const EMPTY_FORM = { name: "", email: "", industry: "", message: "", consent: false, website: "" };
+
+// Same limits as the backend (backend/app/schemas.py -> query)
+const MESSAGE_MIN = 5;
+const MESSAGE_MAX = 2000;
 
 const INDUSTRIES = ["Paints & Coatings", "Wellness", "Fashion & Lifestyle", "Modular Kitchens", "Other"];
 
@@ -79,19 +83,22 @@ export default function Footer() {
   const clearStatus = () => setStatus((s) => (s === "sending" ? s : "idle"));
   const industries = t("footer.newsletter.industries");
 
-  // Sends the newsletter form to the backend (POST /api/subscribe), which
-  // emails it to info@bipaints.com. The API needs a "query" text, so we
-  // describe the subscription there.
+  // Sends the contact form to the backend (POST /api/subscribe), which
+  // emails it to the team. The visitor's typed message becomes the email
+  // body ("query"); the chosen topic is added as the first line.
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (status === "sending") return; // ignore double clicks
     setStatus("sending");
     setErrorMessage("");
 
+    const message = form.message.trim();
+    const query = form.industry ? `Topic: ${form.industry}\n\n${message}` : message;
+
     const result = await submitSubscribe({
       name: form.name,
       email: form.email,
-      query: `Newsletter subscription (BI Insider). Preferred industry: ${form.industry || "Not specified"}.`,
+      query,
       website: form.website, // honeypot, empty for real visitors
     });
 
@@ -185,6 +192,27 @@ export default function Footer() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            {/* Message box: what the visitor types here is emailed to the team */}
+            <div className="flex flex-col" style={{ gap: 6 }}>
+              <textarea
+                name="message"
+                rows={5}
+                placeholder={t("footer.newsletter.messagePlaceholder")}
+                value={form.message}
+                onChange={(e) => { clearMessage(e); clearStatus(); setForm((f) => ({ ...f, message: e.target.value })); }}
+                onInvalid={invalidMessage("message")}
+                required
+                minLength={MESSAGE_MIN}
+                maxLength={MESSAGE_MAX}
+                className="bg-white outline-none placeholder:text-[#999] focus:border-brand resize-y"
+                style={{ padding: "14px 16px", borderRadius: 8, border: "1px solid #d1c9b8", fontSize: 14, color: "#0f1f3d", minHeight: 120, fontFamily: "inherit" }}
+              />
+              {/* Live character counter */}
+              <span className="self-end" style={{ fontSize: 12, color: form.message.length >= MESSAGE_MAX ? "#b91c1c" : "#999" }}>
+                {form.message.length}/{MESSAGE_MAX}
+              </span>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center" style={{ gap: 24 }}>
