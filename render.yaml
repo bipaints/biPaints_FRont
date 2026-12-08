@@ -1,14 +1,17 @@
-# Render "Blueprint" for the BI Paints API.
+# Render "Blueprint" for the BI Paints API (backend only).
 #
-# You can either:
-#   a) create the Web Service by hand in the Render dashboard (see README), or
-#   b) Render -> New -> Blueprint -> pick this repo, and set the
-#      "Blueprint path" to backend/render.yaml (default is the repo root).
+# Use it: Render -> New -> Blueprint -> pick this repo -> Apply.
+# Render reads this file from the repo root and creates the service with
+# all settings below (folder, commands, Python version, env vars). You
+# only type the values marked "sync: false".
+#
+# The website (frontend) is NOT here: it is deployed on Netlify
+# (see netlify.toml).
 #
 # IMPORTANT: Render's FREE plan blocks outbound SMTP ports (25, 465, 587)
-# since Sept 2025. So on Render free we send through Brevo's HTTPS API
-# (port 443). On AWS Lightsail we switch back to Zoho SMTP: only the
-# environment variables change, not the code.
+# since Sept 2025. So on Render free we send through an HTTPS email API
+# (Resend for testing, or Brevo). On AWS Lightsail we switch back to Zoho
+# SMTP: only the environment variables change, not the code.
 #
 # Nothing in the Python code depends on Render. This file only tells Render
 # how to build and start the app.
@@ -37,8 +40,6 @@ services:
       # on a paid plan / Lightsail, for production.
       - key: EMAIL_PROVIDER
         value: resend
-      - key: EMAIL_TO
-        value: info@bipaints.com
       - key: EMAIL_FROM_NAME
         value: BI Paints Website
       - key: SEND_AUTO_REPLY
@@ -50,6 +51,11 @@ services:
       - key: ALLOWED_ORIGINS
         sync: false
       - key: RESEND_API_KEY
+        sync: false
+      # Who receives the form mails. Resend TEST mode only delivers to the
+      # email of your Resend account, so use that while testing; switch to
+      # info@bipaints.com once bipaints.com is verified in Resend.
+      - key: EMAIL_TO
         sync: false
       # Brevo instead of Resend? Set EMAIL_PROVIDER=brevo and add
       # BREVO_API_KEY + EMAIL_FROM (a sender verified in Brevo).

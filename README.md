@@ -88,12 +88,12 @@ Front_BiPaints/                       <- one GitHub repo ("monorepo")
 │   │   └── templates/                HTML emails (team + auto-reply)
 │   ├── tests/                        pytest tests (email is mocked)
 │   ├── requirements.txt
-│   ├── .env.example                  every variable explained
-│   └── render.yaml                   Render settings
+│   └── .env.example                  every variable explained
 ├── deploy/
 │   ├── lightsail/bipaints-api.service  systemd service (AWS)
 │   └── nginx/api.bipaints.com.conf     Nginx reverse proxy (AWS)
-├── netlify.toml                      Netlify build settings
+├── netlify.toml                      Netlify build settings (frontend)
+├── render.yaml                       Render Blueprint (backend)
 ├── .gitignore                        keeps .env, .venv, node_modules out of Git
 └── README.md
 ```
@@ -362,8 +362,10 @@ Using Brevo instead: `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY=...`,
 6. **Create Web Service**. Wait for "Live", then open
    `https://bipaints-api.onrender.com/health` → `{"status":"ok"}`.
 
-(Alternative: **New → Blueprint**, path `backend/render.yaml` — it contains the
-same settings.)
+**Easier alternative: Blueprint.** Render → **New → Blueprint** → pick this
+repo → Render reads `render.yaml` from the repo root and fills in all the
+settings above itself. You only type `ALLOWED_ORIGINS`, `RESEND_API_KEY` and
+`EMAIL_TO`, then click **Apply**.
 
 **Cold start note:** the free plan sleeps after ~15 minutes without traffic.
 The next request wakes it up, which takes **30–60 seconds**. The frontend waits
