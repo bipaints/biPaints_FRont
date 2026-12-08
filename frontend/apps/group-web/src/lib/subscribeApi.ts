@@ -1,18 +1,48 @@
 /**
- * subscribeApi.ts — sends the Subscribe / Contact form to the FastAPI backend.
+ * subscribeApi.ts — types + the one function that sends the Contact form to
+ * the FastAPI backend (POST /api/subscribe).
  *
  * The API address comes from the VITE_API_URL environment variable:
- *   - local:   frontend/apps/group-web/.env.local  ->  VITE_API_URL=http://localhost:8000
- *   - Netlify: Site settings -> Environment variables -> VITE_API_URL
- * Vite bakes the value into the build, so after changing it on Netlify you
- * must trigger a new deploy.
+ *   - local:   .env.local       ->  VITE_API_URL=http://localhost:8000 (or the Render URL)
+ *   - Netlify: .env.production  ->  the Render URL (can be overridden in Netlify settings)
+ * Vite bakes the value into the build, so a change needs a new build/deploy.
  */
 
+/**
+ * Options of the "Choose a topic" dropdown.
+ * `as const` turns this into a readonly tuple of exact strings, so
+ * EnquiryType below is the union "Paints & Coatings" | ... | "Career" | "Other".
+ * Must match EnquiryType in backend/app/schemas.py.
+ */
+export const ENQUIRY_TYPES = [
+  "Paints & Coatings",
+  "Wellness",
+  "Fashion & Lifestyle",
+  "Modular Kitchens",
+  "Career",
+  "Other",
+] as const;
+
+export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
+
+export const CAREER: EnquiryType = "Career";
+
+/** Type guard: turns a plain string (e.g. from a <select>) into an EnquiryType. */
+export function isEnquiryType(value: string): value is EnquiryType {
+  return (ENQUIRY_TYPES as readonly string[]).includes(value);
+}
+
+/** Exactly what the backend expects (field names match the Pydantic model). */
 export interface SubscribePayload {
   name: string;
   email: string;
-  phone?: string;
-  city?: string;
+  /** Indian mobile, normalised to +91XXXXXXXXXX */
+  phone: string;
+  city: string;
+  enquiry_type?: EnquiryType;
+  /** Only sent for Career enquiries */
+  position?: string;
+  /** The visitor's message (email body) */
   query: string;
   /** Honeypot — must stay empty for real visitors. */
   website?: string;
@@ -29,6 +59,13 @@ export interface SubscribeResult {
   message: string;
   /** Per-field problems from a 422 response (empty otherwise). */
   fieldErrors: FieldError[];
+}
+
+/** Shape of every JSON answer from our API. */
+interface ApiResponse {
+  success?: boolean;
+  message?: string;
+  errors?: FieldError[];
 }
 
 // Remove a trailing "/" so we never build "https://api.x.com//api/subscribe".
@@ -59,19 +96,14 @@ export async function submitSubscribe(payload: SubscribePayload): Promise<Subscr
       signal: controller.signal,
     });
 
-    // Our API always answers JSON: { success, message, errors? }.
-    const data = (await response.json().catch(() => ({}))) as {
-      success?: boolean;
-      message?: string;
-      errors?: FieldError[];
-    };
+    const data: ApiResponse = await response.json().catch((): ApiResponse => ({}));
 
     if (response.ok && data.success) {
       return { ok: true, message: data.message ?? "Thank you!", fieldErrors: [] };
     }
 
     const fieldErrors = data.errors ?? [];
-    // For 422 show the first concrete problem ("Email: value is not a valid email address").
+    // For 422 show the first concrete problem ("Phone: Enter a valid ...").
     const firstField = fieldErrors[0];
     const message = firstField
       ? `${capitalize(firstField.field)}: ${firstField.message}`

@@ -60,8 +60,43 @@ def test_team_email_escapes_html(submission):
     assert "<b>quotation</b>" not in email.html
 
 
-def test_name_with_newline_cannot_break_subject():
-    data = SubscribeRequest(name="Bad\r\nBcc: x@evil.com", email="a@example.com", query="hello there")
+def test_non_career_email_has_no_position_row(submission):
+    email = build_team_email(submission, make_settings(), submitted_at="now")
+    assert "Position Applying For" not in email.html
+    assert "Position:" not in email.text
+    # Phone and City show real values, not a dash
+    assert "+919876543210" in email.html and "Jodhpur" in email.html
+
+
+def test_career_email_subject_and_position_row():
+    data = SubscribeRequest(
+        name="Priya Sharma",
+        email="priya@example.com",
+        phone="9123456789",
+        city="Jodhpur",
+        enquiry_type="Career",
+        position="Sales Executive",
+        query="Please find my application.",
+    )
+    email = build_team_email(data, make_settings(), submitted_at="now")
+
+    assert email.subject == "New Job Application – Sales Executive – Priya Sharma"
+    assert "Position Applying For" in email.html
+    assert "Sales Executive" in email.html
+    assert "Position:  Sales Executive" in email.text
+    assert "Career" in email.html  # enquiry type row
+
+
+def test_name_and_position_with_newline_cannot_break_subject():
+    data = SubscribeRequest(
+        name="Bad\r\nBcc: x@evil.com",
+        email="a@example.com",
+        phone="9876543210",
+        city="Jodhpur",
+        enquiry_type="Career",
+        position="Dev\r\nBcc: y@evil.com",
+        query="hello there",
+    )
     email = build_team_email(data, make_settings(), submitted_at="now")
     assert "\n" not in email.subject and "\r" not in email.subject
 

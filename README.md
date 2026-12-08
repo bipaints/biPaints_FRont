@@ -582,8 +582,11 @@ So a mistake never surprises you on the bill:
 **422 Unprocessable Content**
 - The data failed validation. The response says which field:
   `{"errors":[{"field":"email","message":"value is not a valid email address..."}]}`.
-- Rules: name 2–100 chars, valid email, phone `+91XXXXXXXXXX` or 10 digits,
-  query 5–2000 chars. Body must be JSON with `Content-Type: application/json`.
+- Rules: name 2–100 chars, valid email, phone required (10-digit Indian mobile
+  starting with 6–9, optional `+91`), city required (2–50 letters/spaces),
+  `enquiry_type` one of the dropdown options, `position` required when
+  `enquiry_type` is `Career`, query 5–2000 chars. Body must be JSON with
+  `Content-Type: application/json`.
 
 **SMTP auth failed** (log: `SMTP login failed for ...`, code 535)
 - Wrong username/password. Use the **full email address** as username.

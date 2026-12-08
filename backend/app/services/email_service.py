@@ -68,34 +68,57 @@ def now_ist() -> str:
 
 
 def build_team_email(data: SubscribeRequest, settings: Settings, submitted_at: str) -> OutgoingEmail:
-    """Email to info@bipaints.com with all form details."""
+    """Email to the team (EMAIL_TO) with all form details.
+
+    Career enquiries get their own subject and a "Position Applying For" row.
+    """
+    if data.is_career:
+        heading = "New Job Application"
+        subject = f"New Job Application – {data.position} – {data.name}"
+    else:
+        heading = "New Subscribe / Query"
+        subject = f"New Subscribe/Query from {data.name} – BI Paints Website"
+
     context = {
+        "heading": heading,
         "name": data.name,
         "email": data.email,
         "phone": data.phone,
         "city": data.city,
+        "enquiry_type": data.enquiry_type,
+        "is_career": data.is_career,
+        "position": data.position,
         "query": data.query,
         "submitted_at": submitted_at,
     }
     html = _jinja.get_template("subscribe_email.html").render(**context)
 
     # Plain-text version for email apps that do not show HTML.
-    text = (
-        "New Subscribe/Query - BI Paints Website\n"
-        "----------------------------------------\n"
-        f"Name:      {data.name}\n"
-        f"Email:     {data.email}\n"
-        f"Phone:     {data.phone or '-'}\n"
-        f"City:      {data.city or '-'}\n"
-        f"Submitted: {submitted_at}\n"
-        "\nQuery:\n"
-        f"{data.query}\n"
-        "\n(Press Reply to answer the customer directly.)\n"
-    )
+    lines = [
+        f"{heading} - BI Paints Website",
+        "----------------------------------------",
+        f"Name:      {data.name}",
+        f"Email:     {data.email}",
+        f"Phone:     {data.phone}",
+        f"City:      {data.city}",
+    ]
+    if data.enquiry_type:
+        lines.append(f"Enquiry:   {data.enquiry_type}")
+    if data.is_career:
+        lines.append(f"Position:  {data.position}")
+    lines += [
+        f"Submitted: {submitted_at}",
+        "",
+        "Message:",
+        data.query,
+        "",
+        "(Press Reply to answer the customer directly.)",
+    ]
+    text = "\n".join(lines) + "\n"
 
     return OutgoingEmail(
         to=str(settings.EMAIL_TO),
-        subject=f"New Subscribe/Query from {data.name} – BI Paints Website",
+        subject=subject,
         html=html,
         text=text,
         reply_to=str(data.email),  # "Reply" in the inbox goes to the customer

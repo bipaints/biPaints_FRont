@@ -1,9 +1,9 @@
-import React, { Fragment, useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { fadeUp, staggerContainer, viewportOnce } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
-import { submitSubscribe } from "../lib/subscribeApi";
+import ContactForm from "./ContactForm";
 
 // Link/label text lives in src/locales (footer.*), paired by index
 
@@ -39,15 +39,6 @@ const BOTTOM_LINKS = [
   { label: "Privacy Policy", href: "/privacy", accent: false },
 ];
 
-// "website" is the hidden honeypot field (see the form below)
-const EMPTY_FORM = { name: "", email: "", industry: "", message: "", consent: false, website: "" };
-
-// Same limits as the backend (backend/app/schemas.py -> query)
-const MESSAGE_MIN = 5;
-const MESSAGE_MAX = 2000;
-
-const INDUSTRIES = ["Paints & Coatings", "Wellness", "Fashion & Lifestyle", "Modular Kitchens", "Other"];
-
 const SvgFacebook = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
     <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -74,46 +65,6 @@ const SOCIALS = [
 
 export default function Footer() {
   const { t } = useLanguage();
-  const [form, setForm] = useState(EMPTY_FORM);
-  // "idle" | "sending" | "success" | "error"
-  const [status, setStatus] = useState("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const subscribed = status === "success";
-  // Typing again hides an old success/error message (but never interrupts "sending").
-  const clearStatus = () => setStatus((s) => (s === "sending" ? s : "idle"));
-  const industries = t("footer.newsletter.industries");
-
-  // Sends the contact form to the backend (POST /api/subscribe), which
-  // emails it to the team. The visitor's typed message becomes the email
-  // body ("query"); the chosen topic is added as the first line.
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (status === "sending") return; // ignore double clicks
-    setStatus("sending");
-    setErrorMessage("");
-
-    const message = form.message.trim();
-    const query = form.industry ? `Topic: ${form.industry}\n\n${message}` : message;
-
-    const result = await submitSubscribe({
-      name: form.name,
-      email: form.email,
-      query,
-      website: form.website, // honeypot, empty for real visitors
-    });
-
-    if (result.ok) {
-      setForm(EMPTY_FORM); // reset only on success
-      setStatus("success");
-    } else {
-      setErrorMessage(result.message);
-      setStatus("error");
-    }
-  };
-
-  // Browser validation messages (English; browsers show these outside the page DOM)
-  const invalidMessage = (key) => (e) => e.target.setCustomValidity(t(`footer.newsletter.errors.${key}`));
-  const clearMessage = (e) => e.target.setCustomValidity("");
 
   return (
     <footer id="contact" className="bg-white">
@@ -125,7 +76,7 @@ export default function Footer() {
           viewport={viewportOnce}
           variants={fadeUp}
           className="flex flex-col lg:flex-row lg:items-center px-6 sm:px-10 lg:px-35"
-          style={{ paddingTop: 64, paddingBottom: 64, gap: 80 }}
+          style={{ paddingTop: 40, paddingBottom: 40, gap: 48 }}
         >
           <p
             className="lg:flex-1"
@@ -134,133 +85,8 @@ export default function Footer() {
             {t("footer.newsletter.heading")}
           </p>
 
-          <form onSubmit={handleSubmit} className="lg:flex-1 flex flex-col" style={{ gap: 16 }}>
-            {/* Honeypot: hidden from people, but spam bots fill it in. The
-                backend silently drops any submission where it has a value. */}
-            <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
-              <label>
-                Website
-                <input
-                  type="text"
-                  name="website"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={form.website}
-                  onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
-                />
-              </label>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: 16 }}>
-              <input
-                type="text"
-                placeholder={t("footer.newsletter.namePlaceholder")}
-                value={form.name}
-                onChange={(e) => { clearMessage(e); clearStatus(); setForm((f) => ({ ...f, name: e.target.value })); }}
-                onInvalid={invalidMessage("name")}
-                required
-                className="bg-white outline-none placeholder:text-[#999] focus:border-brand"
-                style={{ padding: "14px 16px", borderRadius: 8, border: "1px solid #d1c9b8", fontSize: 14, color: "#0f1f3d" }}
-              />
-              <input
-                type="email"
-                placeholder={t("footer.newsletter.emailPlaceholder")}
-                value={form.email}
-                onChange={(e) => { clearMessage(e); clearStatus(); setForm((f) => ({ ...f, email: e.target.value })); }}
-                onInvalid={invalidMessage("email")}
-                required
-                className="bg-white outline-none placeholder:text-[#999] focus:border-brand"
-                style={{ padding: "14px 16px", borderRadius: 8, border: "1px solid #d1c9b8", fontSize: 14, color: "#0f1f3d" }}
-              />
-              <select
-                value={form.industry}
-                onChange={(e) => setForm((f) => ({ ...f, industry: e.target.value }))}
-                className="bg-white outline-none appearance-none focus:border-brand cursor-pointer"
-                style={{
-                  padding: "14px 16px",
-                  borderRadius: 8,
-                  border: "1px solid #d1c9b8",
-                  fontSize: 14,
-                  color: form.industry ? "#0f1f3d" : "#999",
-                }}
-              >
-                <option value="" disabled>
-                  {t("footer.newsletter.industryPlaceholder")}
-                </option>
-                {INDUSTRIES.map((ind, i) => (
-                  <option key={ind} value={ind}>
-                    {industries[i]}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Message box: what the visitor types here is emailed to the team */}
-            <div className="flex flex-col" style={{ gap: 6 }}>
-              <textarea
-                name="message"
-                rows={5}
-                placeholder={t("footer.newsletter.messagePlaceholder")}
-                value={form.message}
-                onChange={(e) => { clearMessage(e); clearStatus(); setForm((f) => ({ ...f, message: e.target.value })); }}
-                onInvalid={invalidMessage("message")}
-                required
-                minLength={MESSAGE_MIN}
-                maxLength={MESSAGE_MAX}
-                className="bg-white outline-none placeholder:text-[#999] focus:border-brand resize-y"
-                style={{ padding: "14px 16px", borderRadius: 8, border: "1px solid #d1c9b8", fontSize: 14, color: "#0f1f3d", minHeight: 120, fontFamily: "inherit" }}
-              />
-              {/* Live character counter */}
-              <span className="self-end" style={{ fontSize: 12, color: form.message.length >= MESSAGE_MAX ? "#b91c1c" : "#999" }}>
-                {form.message.length}/{MESSAGE_MAX}
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center" style={{ gap: 24 }}>
-              <label className="flex items-start flex-1 cursor-pointer select-none" style={{ gap: 10 }}>
-                <input
-                  type="checkbox"
-                  checked={form.consent}
-                  onChange={(e) => { clearMessage(e); setForm((f) => ({ ...f, consent: e.target.checked })); }}
-                  onInvalid={invalidMessage("consent")}
-                  required
-                  className="mt-0.5 shrink-0 accent-brand cursor-pointer"
-                  style={{ width: 16, height: 16, borderRadius: 3 }}
-                />
-                <span style={{ fontSize: 13, color: "#555" }}>
-                  {t("footer.newsletter.consentText").split("{link}").map((part, i) => (
-                    <Fragment key={i}>
-                      {i > 0 && (
-                        <a href="/privacy" className="underline hover:text-brand" style={{ transition: "color 0.2s ease-in-out" }}>
-                          {t("footer.newsletter.consentLink")}
-                        </a>
-                      )}
-                      {part}
-                    </Fragment>
-                  ))}
-                </span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={status === "sending"}
-                aria-busy={status === "sending"}
-                className="shrink-0 hover:bg-brand-dark cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-                style={{ padding: "14px 32px", borderRadius: 8, fontSize: 15, fontWeight: 600, color: "#fff", background: "#1a5276" }}
-              >
-                {status === "sending" ? t("footer.newsletter.sending") : t("footer.newsletter.subscribe")}
-              </button>
-            </div>
-            {subscribed && (
-              <p role="status" style={{ fontSize: 13, color: "#1a5276", fontWeight: 600 }}>
-                {t("footer.newsletter.success")}
-              </p>
-            )}
-            {status === "error" && (
-              <p role="alert" style={{ fontSize: 13, color: "#b91c1c", fontWeight: 600 }}>
-                {errorMessage}
-              </p>
-            )}
-          </form>
+          {/* Contact form (name, email, phone, city, topic, position for Career, message) */}
+          <ContactForm className="lg:flex-1" />
         </motion.div>
       </div>
 

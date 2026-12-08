@@ -56,11 +56,11 @@
         <input type="email" name="email" required placeholder="you@example.com" />
       </label>
       <div class="row">
-        <label>Phone
-          <input type="tel" name="phone" inputmode="tel" placeholder="+91XXXXXXXXXX" />
+        <label>Phone Number *
+          <input type="tel" name="phone" inputmode="tel" required placeholder="+91XXXXXXXXXX" />
         </label>
-        <label>City
-          <input name="city" maxlength="100" placeholder="Jodhpur" />
+        <label>City *
+          <input name="city" required minlength="2" maxlength="50" placeholder="Jodhpur" />
         </label>
       </div>
       <label>Your query *
@@ -89,10 +89,8 @@
         event.preventDefault(); // stop the browser from reloading the page
 
         // 2) Read all fields into a plain object: { name: "...", email: "...", ... }
+        // (phone and city are required; the server checks their format)
         const data = Object.fromEntries(new FormData(form));
-        // Optional fields: send nothing instead of an empty string
-        if (!data.phone) delete data.phone;
-        if (!data.city) delete data.city;
 
         // 3) Disable the button so the user cannot submit twice
         button.disabled = true;

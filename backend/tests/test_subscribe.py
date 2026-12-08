@@ -46,12 +46,20 @@ def test_valid_submit_sends_email(client, valid_payload, mock_send):
 def test_only_required_fields(client, mock_send):
     response = client.post(
         "/api/subscribe",
-        json={"name": "Asha", "email": "asha@example.com", "query": "Need a dealer near Jaipur"},
+        json={
+            "name": "Asha",
+            "email": "asha@example.com",
+            "phone": "7012345678",
+            "city": "Jaipur",
+            "query": "Need a dealer near Jaipur",
+        },
     )
     assert response.status_code == 200
     sent = mock_send.call_args.args[0]
-    assert sent.phone is None
-    assert sent.city is None
+    assert sent.phone == "+917012345678"
+    assert sent.city == "Jaipur"
+    assert sent.enquiry_type is None
+    assert sent.position is None
 
 
 def test_invalid_email_returns_readable_422(client, valid_payload, mock_send):
@@ -74,6 +82,12 @@ def test_invalid_email_returns_readable_422(client, valid_payload, mock_send):
         ("query", "x" * 2001),  # too long
         ("phone", "12345"),  # not 10 digits
         ("phone", "+1 5551234567"),  # not an Indian number
+        ("phone", "5876543210"),  # Indian mobiles start with 6-9
+        ("phone", ""),  # required
+        ("city", "J"),  # too short
+        ("city", "Jodhpur 342001"),  # digits not allowed
+        ("city", "x" * 51),  # too long
+        ("enquiry_type", "Something else"),  # not one of the dropdown options
     ],
 )
 def test_field_rules(client, valid_payload, mock_send, field, value):
@@ -95,7 +109,42 @@ def test_missing_required_fields(client, mock_send):
     response = client.post("/api/subscribe", json={})
     assert response.status_code == 422
     fields = {err["field"] for err in response.json()["errors"]}
-    assert {"name", "email", "query"} <= fields
+    assert {"name", "email", "phone", "city", "query"} <= fields
+
+
+# ---- Career enquiries -------------------------------------------------------
+
+
+def test_career_with_position(client, valid_payload, mock_send):
+    valid_payload.update({"enquiry_type": "Career", "position": "  Sales   Executive "})
+    response = client.post("/api/subscribe", json=valid_payload)
+
+    assert response.status_code == 200
+    sent = mock_send.call_args.args[0]
+    assert sent.is_career
+    assert sent.position == "Sales Executive"  # trimmed, single line
+
+
+@pytest.mark.parametrize("position", [None, "", "   "])
+def test_career_without_position_returns_422(client, valid_payload, mock_send, position):
+    valid_payload["enquiry_type"] = "Career"
+    if position is not None:
+        valid_payload["position"] = position
+    response = client.post("/api/subscribe", json=valid_payload)
+
+    assert response.status_code == 422
+    errors = response.json()["errors"]
+    assert errors[0]["field"] == "position"
+    assert "required for Career" in errors[0]["message"]
+    mock_send.assert_not_called()
+
+
+def test_position_ignored_for_non_career(client, valid_payload, mock_send):
+    valid_payload.update({"enquiry_type": "Paints & Coatings", "position": "Manager"})
+    response = client.post("/api/subscribe", json=valid_payload)
+
+    assert response.status_code == 200
+    assert mock_send.call_args.args[0].position is None
 
 
 def test_broken_json_returns_422(client, mock_send):
