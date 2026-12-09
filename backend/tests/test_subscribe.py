@@ -27,6 +27,12 @@ def test_health(client):
     assert response.json() == {"status": "ok"}
 
 
+def test_health_head_for_uptime_monitors(client):
+    # UptimeRobot (free) checks with HEAD; it must not get 405.
+    response = client.head("/health")
+    assert response.status_code == 200
+
+
 def test_valid_submit_sends_email(client, valid_payload, mock_send):
     response = client.post("/api/subscribe", json=valid_payload)
 

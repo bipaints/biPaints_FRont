@@ -106,9 +106,11 @@ async def unhandled_error_handler(request: Request, exc: Exception) -> JSONRespo
 
 
 # ---- Routes ----------------------------------------------------------------
-@app.get("/health", tags=["health"])
+# GET for browsers/Render, HEAD for uptime monitors (UptimeRobot's free plan
+# checks with HEAD; without it they get "405 Method Not Allowed" = "Down").
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["health"])
 def health() -> dict[str, str]:
-    """Used by Render (and uptime monitors) to check the app is alive."""
+    """Used by Render and uptime monitors to check the app is alive."""
     return {"status": "ok"}
 
 
