@@ -22,7 +22,11 @@ const GOLD = '#c8963e';
 const INK = '#0f1f3d';
 const BORDER = '1px solid rgba(13,25,48,0.1)';
 
-export default function UnderDevelopment({ pageTitle, eyebrow, title, description, image, sections = [] }) {
+// Business pages use a shorter hero: at most half the screen height (and never
+// taller than the default 420px). Other pages keep the default 420px.
+const COMPACT_HERO_HEIGHT = 'clamp(300px, 50vh, 420px)';
+
+export default function UnderDevelopment({ pageTitle, eyebrow, title, description, image, sections = [], compactHero = false }) {
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -34,7 +38,7 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
       {/* Hero */}
       <section
         className="relative w-full overflow-hidden flex flex-col justify-center"
-        style={{ paddingTop: 'var(--header-height)', minHeight: 420, background: INK }}
+        style={{ paddingTop: 'var(--header-height)', minHeight: compactHero ? COMPACT_HERO_HEIGHT : 420, background: INK }}
       >
         {image && (
           <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover" />
@@ -48,7 +52,7 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
         />
         <div
           className="relative flex flex-col items-start px-6 sm:px-10 lg:px-35"
-          style={{ gap: 20, paddingTop: 48, paddingBottom: 48 }}
+          style={{ gap: compactHero ? 14 : 20, paddingTop: compactHero ? 32 : 48, paddingBottom: compactHero ? 32 : 48 }}
         >
           <p
             className="font-inter uppercase"

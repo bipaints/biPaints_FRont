@@ -23,6 +23,8 @@ interface PageLayoutProps {
   description: string;
   image: string;
   sections: readonly string[];
+  /** Shorter hero (max half the screen) — used by all business pages */
+  compactHero?: boolean;
 }
 
 const PageLayout = UnderDevelopmentJs as unknown as ComponentType<PageLayoutProps>;
@@ -43,6 +45,7 @@ export default function BusinessPage({ business }: BusinessPageProps) {
       description={text.description}
       sections={text.sections}
       image={business.heroImage}
+      compactHero
     />
   );
 }

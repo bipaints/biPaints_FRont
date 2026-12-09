@@ -21,6 +21,7 @@ export default function Paints() {
       description={page.description}
       sections={page.sections}
       image="/business-decorative.jpg"
+      compactHero // same shorter hero as the other business pages
     />
   );
 }
