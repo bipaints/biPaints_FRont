@@ -72,8 +72,27 @@ interface ApiResponse {
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
 // Render's free plan "sleeps" after 15 min idle; the first request can take
-// ~50 s while it wakes up. So we wait up to 60 s before giving up.
-const TIMEOUT_MS = 60_000;
+// ~50-60 s while it wakes up. So we wait up to 90 s before giving up.
+const TIMEOUT_MS = 90_000;
+
+let warmedUp = false;
+
+/**
+ * Wake the backend up in the background (fire-and-forget GET /health).
+ *
+ * Called when the contact form appears on the page. A sleeping free server
+ * needs ~1 minute to start; the visitor needs about as long to fill the form,
+ * so by the time they press "Send" the server is usually awake.
+ * Runs at most once per page load and never shows errors.
+ */
+export function warmUpApi(): void {
+  if (warmedUp || !API_URL) return;
+  warmedUp = true;
+  // "no-cors": we don't need to read the answer, we only want the server to wake up.
+  fetch(`${API_URL}/health`, { mode: "no-cors", cache: "no-store" }).catch(() => {
+    /* ignore: this is only a wake-up call */
+  });
+}
 
 const NETWORK_ERROR =
   "Could not reach the server. Please check your internet connection and try again, or email us at info@bipaints.com.";

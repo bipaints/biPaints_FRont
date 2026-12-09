@@ -91,6 +91,7 @@ const en = {
       consentLink: "privacy policy",
       subscribe: "Send Message",
       sending: "Sending…",
+      slow: "Connecting to the server, this can take up to a minute. Please keep this page open…",
       success: "Thank you! Your message has been sent. We'll reply to your e-mail soon.",
       errors: {
         name: "Please enter your name (at least 2 characters).",

@@ -11,7 +11,7 @@
  * - Sends to POST /api/subscribe via src/lib/subscribeApi.ts.
  */
 
-import { Fragment, useState, type ChangeEvent, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "../context/LanguageContext";
 import {
@@ -19,6 +19,7 @@ import {
   ENQUIRY_TYPES,
   isEnquiryType,
   submitSubscribe,
+  warmUpApi,
   type EnquiryType,
   type FieldError,
   type SubscribePayload,
@@ -140,6 +141,14 @@ export default function ContactForm({ className = "" }: { className?: string }) 
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [serverMessage, setServerMessage] = useState("");
+  // true when sending takes longer than a few seconds (server waking up)
+  const [slow, setSlow] = useState(false);
+
+  // Wake the (free, sleeping) backend as soon as the form is on the page,
+  // so it is ready by the time the visitor presses "Send".
+  useEffect(() => {
+    warmUpApi();
+  }, []);
 
   const industryLabels = t("footer.newsletter.industries");
   const isCareer = form.enquiryType === CAREER;
@@ -212,7 +221,11 @@ export default function ContactForm({ className = "" }: { className?: string }) 
 
     setStatus("sending");
     setServerMessage("");
+    // After 5 s without an answer, tell the visitor it is still working.
+    const slowTimer = window.setTimeout(() => setSlow(true), 5000);
     const result = await submitSubscribe(payload);
+    window.clearTimeout(slowTimer);
+    setSlow(false);
 
     if (result.ok) {
       setForm(EMPTY_FORM); // reset only on success
@@ -235,15 +248,22 @@ export default function ContactForm({ className = "" }: { className?: string }) 
   return (
     <form onSubmit={handleSubmit} noValidate className={`relative flex flex-col ${className}`} style={{ gap: 10 }}>
       {/* Honeypot: hidden from people, but spam bots fill it in. The
-          backend silently drops any submission where it has a value. */}
+          backend silently drops any submission where it has a value.
+          IMPORTANT: the name/label must NOT look like a normal field
+          ("website", "url", "company"...), otherwise browser AUTOFILL fills it
+          for real visitors and their messages are silently dropped.
+          The value is still sent to the API as "website". */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
         <label>
-          Website
+          Leave this field empty
           <input
             type="text"
-            name="website"
+            name="bi_hp_field"
             tabIndex={-1}
             autoComplete="off"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
             value={form.website}
             onChange={(e: ChangeEvent<HTMLInputElement>) => setField("website", e.target.value)}
           />
@@ -439,6 +459,11 @@ export default function ContactForm({ className = "" }: { className?: string }) 
         </button>
       </div>
 
+      {status === "sending" && slow && (
+        <p role="status" style={{ fontSize: 13, color: "#6b7280" }}>
+          {t("footer.newsletter.slow")}
+        </p>
+      )}
       {status === "success" && (
         <p role="status" style={{ fontSize: 13, color: "#1a5276", fontWeight: 600 }}>
           {t("footer.newsletter.success")}
