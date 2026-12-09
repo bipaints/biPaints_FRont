@@ -46,6 +46,7 @@ import {
   viewportOnce,
 } from '../lib/motion';
 import { useLanguage } from '../context/LanguageContext';
+import { BUSINESS_ROUTES } from '../data/businessData';
 
 const GOLD = '#c8963e';
 const INK = '#0f1f3d';
@@ -68,7 +69,7 @@ const BUSINESSES = [
   {
     slug: 'paints',
     icon: Paintbrush,
-    href: '/products/paints',
+    href: BUSINESS_ROUTES.paints,
     // Company photography — real BI PAINTS branded buckets (crops of
     // about-mega-warehouse.jpg and about-story.png, framed on the bucket fronts)
     cardImage: '/businesses/paints-card-bi-paints-buckets.jpg',
@@ -77,28 +78,28 @@ const BUSINESSES = [
   {
     slug: 'modular',
     icon: Sofa,
-    href: null, // TODO: BI Modular / Interiors page
+    href: BUSINESS_ROUTES.modular,
     cardImage: '/businesses/modular-card-kitchen.jpg',
     featureImage: '/businesses/modular-feature-bright-living-room.jpg',
   },
   {
     slug: 'electronics',
     icon: Cpu,
-    href: null, // TODO: BI Electronics page
+    href: BUSINESS_ROUTES.electronics,
     cardImage: '/businesses/electronics-card-gold-pcb.jpg',
     featureImage: '/businesses/electronics-feature-pcb-assembly.jpg',
   },
   {
     slug: 'agriculture',
     icon: Sprout,
-    href: null, // TODO: BI Agriculture page
+    href: BUSINESS_ROUTES.agriculture,
     cardImage: '/businesses/agriculture-card-greenhouse.jpg',
     featureImage: '/businesses/agriculture-feature-paddy-farm.jpg',
   },
   {
     slug: 'homeopathic',
     icon: Leaf,
-    href: null, // TODO: BI Homeopathic page
+    href: BUSINESS_ROUTES.homeopathy,
     cardImage: '/businesses/homeopathic-card-globules.jpg',
     cardPosition: '68% center', // keep globules + remedy bottle in frame
     featureImage: '/businesses/homeopathic-feature-remedy-kit.jpg',
@@ -106,7 +107,7 @@ const BUSINESSES = [
   {
     slug: 'engineering',
     icon: Cog,
-    href: null, // TODO: BI Engineering page
+    href: BUSINESS_ROUTES.engineering,
     cardImage: '/businesses/engineering-card-process-plant.jpg',
     featureImage: '/businesses/engineering-feature-automation-lab.jpg',
   },

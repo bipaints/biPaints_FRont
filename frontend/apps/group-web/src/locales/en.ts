@@ -945,6 +945,47 @@ const en = {
         description: "Interior, exterior, and industrial coatings engineered for lasting colour and protection.",
         sections: ["Interior Paints", "Exterior Paints", "Industrial Coatings"],
       },
+      // Business pages (src/components/BusinessPage.tsx), same shape as paints
+      modular: {
+        pageTitle: "BI Modular & Interiors – BI Group",
+        eyebrow: "BI Modular",
+        title: "BI Modular & Interiors",
+        description:
+          "Modular kitchens, wardrobes and complete interior solutions designed around the way people live.",
+        sections: ["Modular Kitchens", "Wardrobe Solutions", "Storage Systems"],
+      },
+      electronics: {
+        pageTitle: "BI Electronics – BI Group",
+        eyebrow: "BI Electronics",
+        title: "BI Electronics",
+        description:
+          "Home appliances, air conditioning and smart technology solutions for modern homes and industry.",
+        sections: ["Home Appliances", "Air Conditioning & HVAC", "Smart Devices"],
+      },
+      agriculture: {
+        pageTitle: "BI Agriculture – BI Group",
+        eyebrow: "BI Agriculture",
+        title: "BI Agriculture",
+        description:
+          "Agricultural solutions and modern farming support designed to improve productivity and sustainable growth.",
+        sections: ["Crop Protection", "Seeds & Fertilizers", "Farm Equipment"],
+      },
+      homeopathy: {
+        pageTitle: "BI Homeopathy – BI Group",
+        eyebrow: "BI Homeopathy",
+        title: "BI Homeopathy",
+        description:
+          "Homeopathic products prepared and packaged with a clear focus on quality, care and trust.",
+        sections: ["Clinical Care", "Wellness Products", "Research & Development"],
+      },
+      engineering: {
+        pageTitle: "BI Engineering – BI Group",
+        eyebrow: "BI Engineering",
+        title: "BI Engineering",
+        description:
+          "Precision engineering services and industrial solutions for fabrication, manufacturing and infrastructure projects.",
+        sections: ["Structural Fabrication", "Industrial Projects", "Infrastructure & MEP"],
+      },
       investors: {
         pageTitle: "Investors – BI Group",
         title: "Investors",

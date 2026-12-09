@@ -4,6 +4,7 @@ import { Menu, X, ChevronDown, ChevronRight, ArrowRight, ExternalLink, Search } 
 import { EASE_OUT } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { BUSINESS_ROUTES } from "../data/businessData";
 
 const ABOUT_LINKS = [
   { label: "Overview", href: "/" },
@@ -48,9 +49,9 @@ const ABOUT_MEGA_MENU = {
 };
 
 const BUSINESS_LINKS = [
-  { label: "HVAC Systems", href: "/products" },
-  { label: "Electronics & Home Appliances", href: "/products" },
-  { label: "Modular Kitchen", href: "/products" },
+  { label: "HVAC Systems", href: BUSINESS_ROUTES.electronics },
+  { label: "Electronics & Home Appliances", href: BUSINESS_ROUTES.electronics },
+  { label: "Modular Kitchen", href: BUSINESS_ROUTES.modular },
   { label: "Paints", href: "/products/paints" },
 ];
 
@@ -70,24 +71,24 @@ const BUSINESS_MEGA_COLUMNS = [
   [
     {
       category: "BI Modular Kitchen",
-      href: "/products",
+      href: BUSINESS_ROUTES.modular,
       links: ["L-Shape Kitchen", "U-Shape Kitchen", "Island Kitchen", "Wardrobe Solutions", "Storage Systems"],
     },
     {
       category: "BI Air Conditioner",
-      href: "/products",
+      href: BUSINESS_ROUTES.electronics,
       links: ["Split AC", "Window AC", "Commercial HVAC"],
     },
   ],
   [
     {
       category: "BI Agriculture",
-      href: "/products",
+      href: BUSINESS_ROUTES.agriculture,
       links: ["Crop Protection", "Seeds & Fertilizers", "Farm Equipment", "Agri Logistics"],
     },
     {
       category: "BI Homeopathy",
-      href: "/products",
+      href: BUSINESS_ROUTES.homeopathy,
       links: ["Clinical Care", "Wellness Products", "Research & Development"],
     },
   ],
@@ -106,12 +107,12 @@ const BUSINESS_MEGA_COLUMNS = [
   [
     {
       category: "BI Electronics",
-      href: "/products",
+      href: BUSINESS_ROUTES.electronics,
       links: ["Home Appliances", "Smart Devices", "Audio & Visual"],
     },
     {
       category: "BI Engineering",
-      href: "/products",
+      href: BUSINESS_ROUTES.engineering,
       links: ["Structural Fabrication", "Industrial Projects", "Infrastructure", "MEP Services"],
     },
   ],
@@ -150,7 +151,7 @@ const NAV_ITEMS = [
 // Routes that belong to each top-level nav item (for the active state)
 const ACTIVE_ROUTES = {
   about: ["/about", "/what-we-do", "/where-we-are", "/about/achievements"],
-  businesses: ["/products", "/businesses", "/products/paints"],
+  businesses: ["/products", "/businesses", ...Object.values(BUSINESS_ROUTES)],
 };
 
 // Translation keys for each dropdown list (labels paired by index)

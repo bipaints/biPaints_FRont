@@ -23,10 +23,23 @@ import Investors from './pages/Investors';
 import Newsroom from './pages/Newsroom';
 import ECommerce from './pages/ECommerce';
 import Careers from './pages/Careers';
+import BusinessPage from './components/BusinessPage';
+import { BUSINESS_PAGES } from './data/businessData';
 import { useLanguage } from './context/LanguageContext';
+
+// One route per business (/products/modular, /products/electronics, ...),
+// generated from src/data/businessData.ts. Paints keeps its own page below.
+const BUSINESS_PAGE_ROUTES: Record<string, ComponentType> = Object.fromEntries(
+  BUSINESS_PAGES.map((business) => {
+    const Page = () => <BusinessPage business={business} />;
+    Page.displayName = `BusinessPage(${business.slug})`;
+    return [business.route, Page];
+  })
+);
 
 // Simple path → page routes (no hash/legacy handling needed).
 const PAGE_ROUTES: Record<string, ComponentType | undefined> = {
+  ...BUSINESS_PAGE_ROUTES,
   '/bi-foundation': BiFoundation,
   '/products': Businesses,
   '/businesses': Businesses, // alias — homepage "View All Businesses" links here

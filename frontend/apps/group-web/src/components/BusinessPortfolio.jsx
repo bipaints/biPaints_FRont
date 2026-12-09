@@ -4,32 +4,34 @@ import { ArrowRight } from "lucide-react";
 import ScrollRevealImage from "./ScrollRevealImage";
 import { cardUp, fadeUp, hoverLiftCard, hoverScaleButton, hoverTransition, staggerContainer, tapScaleButton, viewportOnce } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
+import { BUSINESS_ROUTES } from "../data/businessData";
 
-// Card text lives in src/locales (home.portfolio.items), paired by index
+// Card text lives in src/locales (home.portfolio.items), paired by index.
+// Each card opens its own business page (routes: src/data/businessData.ts).
 const BUSINESSES = [
   {
     image: "/category-painting.jpg",
-    href: "/products/paints",
+    href: BUSINESS_ROUTES.paints,
   },
   {
     image: "/category-kitchen.jpg",
-    href: "/products",
+    href: BUSINESS_ROUTES.modular,
   },
   {
     image: "/category-electronics.jpg",
-    href: "/products",
+    href: BUSINESS_ROUTES.electronics,
   },
   {
     image: "/category-homeopathic.jpg",
-    href: "/products",
+    href: BUSINESS_ROUTES.homeopathy,
   },
   {
     image: "/category-agriculture.jpg",
-    href: "/products",
+    href: BUSINESS_ROUTES.agriculture,
   },
   {
     image: "/category-engineering.jpg",
-    href: "/products",
+    href: BUSINESS_ROUTES.engineering,
   },
 ];
 
