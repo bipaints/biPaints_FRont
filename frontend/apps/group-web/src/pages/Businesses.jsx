@@ -205,7 +205,7 @@ function BusinessesHero({ businesses }) {
   return (
     <section
       className="relative w-full overflow-hidden flex flex-col"
-      style={{ paddingTop: 'var(--header-height)', minHeight: '100vh' }}
+      style={{ paddingTop: 'var(--header-height)', minHeight: '50vh' }} // compact: about half the screen
     >
       <motion.div
         initial={{ scale: 1.08 }}
@@ -248,7 +248,7 @@ function BusinessesHero({ businesses }) {
         animate="visible"
         variants={staggerContainer(0.15)}
         className={`relative flex-1 flex flex-col justify-center items-start ${GUTTER}`}
-        style={{ gap: 24, paddingTop: 56, paddingBottom: 56 }}
+        style={{ gap: 14, paddingTop: 28, paddingBottom: 24 }}
       >
         <motion.div variants={fadeUpSmall} className="flex items-center" style={{ gap: 14 }}>
           <span style={{ width: 36, height: 2, background: GOLD }} />
@@ -257,7 +257,7 @@ function BusinessesHero({ businesses }) {
 
         <motion.h1
           variants={passThroughVariants}
-          className="text-[42px] sm:text-[56px] lg:text-[68px] m-0"
+          className="text-[34px] sm:text-[44px] lg:text-[52px] m-0"
           style={{ fontWeight: 700, lineHeight: 1.1, color: '#ffffff', maxWidth: 900, textShadow: '0 2px 24px rgba(15,31,61,0.35)' }}
         >
           <TypingReveal text={t('businesses.hero.title')} split="word" charDelay={0.06} charDuration={0.55} baseDelay={0.15} />
@@ -265,7 +265,7 @@ function BusinessesHero({ businesses }) {
 
         <motion.p
           variants={fadeUp}
-          className="font-serif italic m-0 text-[20px] sm:text-[24px]"
+          className="font-serif italic m-0 text-[18px] sm:text-[20px]"
           style={{ lineHeight: 1.4, color: GOLD, maxWidth: 720 }}
         >
           {t('businesses.hero.subtitle')}
@@ -274,12 +274,12 @@ function BusinessesHero({ businesses }) {
         <motion.p
           variants={fadeUp}
           className="m-0"
-          style={{ fontSize: 17, lineHeight: 1.7, color: 'rgba(255,255,255,0.88)', maxWidth: 600 }}
+          style={{ fontSize: 16, lineHeight: 1.6, color: 'rgba(255,255,255,0.88)', maxWidth: 640 }}
         >
           {t('businesses.hero.description')}
         </motion.p>
 
-        <motion.div variants={fadeUpSmall} className="flex flex-wrap items-center" style={{ gap: 16, marginTop: 8 }}>
+        <motion.div variants={fadeUpSmall} className="flex flex-wrap items-center" style={{ gap: 16, marginTop: 2 }}>
           <GoldButton href="#business-verticals" icon={ChevronDown}>
             {t('businesses.hero.cta')}
           </GoldButton>
@@ -296,7 +296,7 @@ function BusinessesHero({ businesses }) {
         animate="visible"
         variants={staggerContainer(0.06, 0.7)}
         className={`relative ${GUTTER}`}
-        style={{ paddingBottom: 40 }}
+        style={{ paddingBottom: 18 }}
       >
         <ul
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 m-0 p-0 list-none"
@@ -307,7 +307,7 @@ function BusinessesHero({ businesses }) {
               <a
                 href={`#${anchorId(b.slug)}`}
                 className="group flex flex-col"
-                style={{ gap: 6, paddingTop: 18, paddingBottom: 6, paddingRight: 12 }}
+                style={{ gap: 4, paddingTop: 12, paddingBottom: 4, paddingRight: 12 }}
               >
                 <span className="font-inter" style={{ fontWeight: 700, fontSize: 12, letterSpacing: '1px', color: GOLD }}>
                   {b.number}
