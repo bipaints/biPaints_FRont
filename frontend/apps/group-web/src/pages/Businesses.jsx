@@ -205,7 +205,7 @@ function BusinessesHero({ businesses }) {
   return (
     <section
       className="relative w-full overflow-hidden flex flex-col"
-      style={{ paddingTop: 'var(--header-height)', minHeight: '50vh' }} // compact: about half the screen
+      style={{ paddingTop: 'var(--header-height)', minHeight: '60vh' }} // compact: about 60% of the screen
     >
       <motion.div
         initial={{ scale: 1.08 }}
