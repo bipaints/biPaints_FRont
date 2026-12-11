@@ -3,9 +3,11 @@ HR login with JWT tokens, for the MAIN admin and the TEAM.
 
 Two kinds of admins:
 - MAIN admin ("owner"): HR_USERNAME + HR_PASSWORD from .env. Always works,
-  can do everything, and is the only one who can add/deactivate team members.
-- TEAM member ("hr"): stored in the careers_admins table (added by the main
+  can do everything, and can never be removed (so nobody gets locked out).
+- TEAM member ("hr"): stored in the careers_admins table (added by a main
   admin). Can manage jobs and applications, but NOT the team.
+  A team member marked "main admin" (is_owner) gets the "owner" role too:
+  they can then manage the team and run the storage cleanup as well.
 
 How it works:
 1. Admin sends email/username + password to /api/careers/admin/login.
@@ -129,7 +131,12 @@ def authenticate(db: Session, username: str, password: str) -> CurrentAdmin | No
         return None
     if not verify_password(password, admin.password_hash):
         return None
-    return CurrentAdmin(email=admin.email, name=admin.full_name, role="hr")
+    return CurrentAdmin(email=admin.email, name=admin.full_name, role=_role_of(admin))
+
+
+def _role_of(admin: Admin) -> str:
+    """ "owner" for a team member marked as main admin, otherwise "hr"."""
+    return "owner" if admin.is_owner else "hr"
 
 
 def create_access_token(admin: CurrentAdmin) -> tuple[str, int]:
@@ -185,26 +192,24 @@ def require_hr(
 
     email, role = str(payload.get("sub", "")), payload.get("role")
 
-    if role == "owner":
-        # Must still be the CURRENT main admin (changing HR_USERNAME in .env
-        # makes old tokens stop working).
-        if not _is_main_admin(email):
-            raise not_logged_in
+    if role not in ("owner", "hr"):
+        raise not_logged_in
+
+    # 1. The main admin from .env / Render (can never be removed).
+    if role == "owner" and _is_main_admin(email):
         return CurrentAdmin(email=email, name="Main admin", role="owner")
 
-    if role == "hr":
-        # Look the member up on EVERY request, so a deactivated member is
-        # logged out immediately (not only after the 8 hours).
-        admin = db.scalar(select(Admin).where(Admin.email == email))
-        if admin is None or not admin.is_active:
-            raise not_logged_in
-        return CurrentAdmin(email=admin.email, name=admin.full_name, role="hr")
-
-    raise not_logged_in
+    # 2. A team member. Look them up on EVERY request, so that deactivating
+    #    them, or giving/removing main-admin rights, works immediately
+    #    (not only after the 8 hours of the token).
+    admin = db.scalar(select(Admin).where(Admin.email == email))
+    if admin is None or not admin.is_active:
+        raise not_logged_in
+    return CurrentAdmin(email=admin.email, name=admin.full_name, role=_role_of(admin))
 
 
 def require_owner(admin: CurrentAdmin = Depends(require_hr)) -> CurrentAdmin:
-    """Guard for MAIN-admin-only routes (managing the team)."""
+    """Guard for MAIN-admin-only routes (team, storage cleanup)."""
     if not admin.is_owner:
-        raise HTTPException(status_code=403, detail="Only the main admin can manage the team.")
+        raise HTTPException(status_code=403, detail="Only main admins can do this.")
     return admin

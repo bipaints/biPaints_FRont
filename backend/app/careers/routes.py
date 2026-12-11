@@ -13,32 +13,37 @@ HR ONLY (need "Authorization: Bearer <token>"):
     GET   /api/careers/admin/applications?job_id=    list applications
     GET   /api/careers/admin/applications/{id}/resume   download resume
     PATCH /api/careers/admin/applications/{id}       change status
+    GET   /api/careers/admin/storage                 storage meter numbers
 
 MAIN ADMIN ONLY (the HR_USERNAME from .env):
     GET   /api/careers/admin/team                    list team members
     POST  /api/careers/admin/team                    add a team member
-    PATCH /api/careers/admin/team/{id}               deactivate / new password
+    PATCH /api/careers/admin/team/{id}               deactivate / new password / main admin
+    POST  /api/careers/admin/storage/cleanup         preview / remove old rejected resumes
 """
 
 import logging
 import os
 import re
+from datetime import timedelta
 from typing import Annotated
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
-from sqlalchemy import select
+from sqlalchemy import func, select, text, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.careers.auth import CurrentAdmin, authenticate, create_access_token, hash_password, require_hr, require_owner
 from app.careers.config import get_careers_settings
-from app.careers.database import get_db
+from app.careers.database import IS_SQLITE, get_db
 from app.careers.models import Admin, Application, Job, utc_now
 from app.careers.schemas import (
     AdminCreate,
     AdminJobOut,
     AdminOut,
     AdminUpdate,
+    CleanupRequest,
+    CleanupResult,
     ApplicationForm,
     ApplicationOut,
     ApplicationStatusUpdate,
@@ -47,6 +52,7 @@ from app.careers.schemas import (
     JobUpdate,
     JobOut,
     LoginRequest,
+    StorageInfo,
     TokenResponse,
 )
 from app.rate_limit import limiter  # the same limiter the Subscribe form uses
@@ -124,6 +130,7 @@ def _to_application_out(app_row: Application) -> ApplicationOut:
         status=app_row.status,
         status_updated_by=app_row.status_updated_by,
         status_updated_at=app_row.status_updated_at,
+        resume_removed_at=app_row.resume_removed_at,
         created_at=app_row.created_at,
     )
 
@@ -259,6 +266,9 @@ def admin_download_resume(application_id: int, db: DB, hr: HR):
     application = db.get(Application, application_id)
     if application is None:
         raise HTTPException(status_code=404, detail="Application not found.")
+    if application.resume_removed_at is not None:
+        # 410 Gone = it existed, but was removed on purpose (storage cleanup).
+        raise HTTPException(status_code=410, detail="This resume was removed during storage cleanup.")
 
     # Accessing .resume_data loads the deferred file bytes NOW (only here).
     return Response(
@@ -311,6 +321,7 @@ def team_add(payload: AdminCreate, db: DB, owner: OWNER):
         full_name=payload.full_name,
         email=email,
         password_hash=hash_password(payload.password),  # never store the real password
+        is_owner=payload.is_owner,
         created_by=owner.email,
     )
     db.add(admin)
@@ -321,13 +332,86 @@ def team_add(payload: AdminCreate, db: DB, owner: OWNER):
 
 @router.patch("/admin/team/{admin_id}", response_model=AdminOut)
 def team_update(admin_id: int, payload: AdminUpdate, db: DB, owner: OWNER):
-    """Deactivate / reactivate a member, or give them a new password."""
+    """Deactivate / reactivate a member, give them a new password, or
+    give / remove main-admin rights."""
     admin = db.get(Admin, admin_id)
     if admin is None:
         raise HTTPException(status_code=404, detail="Admin not found.")
+    # Safety: nobody can lock THEMSELVES out by mistake.
+    if admin.email == owner.email.strip().lower():
+        if payload.is_active is False:
+            raise _bad_request("You cannot deactivate your own account. Ask another main admin.")
+        if payload.is_owner is False:
+            raise _bad_request("You cannot remove your own main-admin rights. Ask another main admin.")
+    if payload.is_owner is not None:
+        admin.is_owner = payload.is_owner
     if payload.is_active is not None:
         admin.is_active = payload.is_active
     if payload.password:
         admin.password_hash = hash_password(payload.password)
     db.commit()
     return admin
+
+
+# =============================================================================
+# STORAGE: meter (all HR) + cleanup (MAIN admin only)
+# =============================================================================
+def _database_size_bytes(db: Session) -> int:
+    """How big the whole database is right now."""
+    if IS_SQLITE:
+        # SQLite: number of pages x page size = file size.
+        pages = db.execute(text("PRAGMA page_count")).scalar() or 0
+        page_size = db.execute(text("PRAGMA page_size")).scalar() or 0
+        return int(pages * page_size)
+    # PostgreSQL (Neon): built-in function.
+    return int(db.execute(text("SELECT pg_database_size(current_database())")).scalar() or 0)
+
+
+@router.get("/admin/storage", response_model=StorageInfo)
+def admin_storage(db: DB, hr: HR):
+    """Numbers for the storage meter on the dashboard."""
+    stored = Application.resume_removed_at.is_(None)  # resume file still there
+    resumes_stored, resumes_bytes = db.execute(
+        select(func.count(Application.id), func.coalesce(func.sum(Application.resume_size), 0)).where(stored)
+    ).one()
+    return StorageInfo(
+        used_bytes=_database_size_bytes(db),
+        limit_bytes=get_careers_settings().CAREERS_STORAGE_LIMIT_MB * 1024 * 1024,
+        resumes_bytes=int(resumes_bytes),
+        resumes_stored=int(resumes_stored),
+        applications=db.scalar(select(func.count(Application.id))) or 0,
+    )
+
+
+@router.post("/admin/storage/cleanup", response_model=CleanupResult)
+def admin_storage_cleanup(payload: CleanupRequest, db: DB, owner: OWNER):
+    """Remove the resume FILES of Rejected applications older than N days.
+
+    Only the file is removed; name, contact details and status stay, so HR
+    keeps a record. dry_run=true (the default) only COUNTS, changing nothing;
+    the admin page always shows this preview before the real cleanup.
+    """
+    cutoff = utc_now() - timedelta(days=payload.older_than_days)
+    # Which applications: Rejected, received before the cutoff, file still there.
+    which = (
+        (Application.status == "Rejected")
+        & (Application.created_at < cutoff)
+        & Application.resume_removed_at.is_(None)
+    )
+    count, size = db.execute(
+        select(func.count(Application.id), func.coalesce(func.sum(Application.resume_size), 0)).where(which)
+    ).one()
+
+    if not payload.dry_run and count:
+        # One UPDATE for all of them: empty the file, remember when.
+        db.execute(
+            update(Application)
+            .where(which)
+            .values(resume_data=b"", resume_size=0, resume_removed_at=utc_now())
+            .execution_options(synchronize_session=False)
+        )
+        db.commit()
+        logger.info("Storage cleanup by main admin: %s resumes removed (%s bytes)", count, size)
+
+    return CleanupResult(dry_run=payload.dry_run, resumes=int(count), bytes_freed=int(size))
+

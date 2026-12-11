@@ -111,6 +111,9 @@ class Application(Base):
     # the row; only loaded when we actually access .resume_data (download).
     # So the applications list stays fast and light on memory.
     resume_data: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    # Set when the storage cleanup removed the resume file to free space.
+    # The rest of the application (name, contact, status) is kept.
+    resume_removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # New -> Shortlisted / Rejected / Hired (changed by HR).
     status: Mapped[str] = mapped_column(String(20), default="New", index=True)
@@ -143,5 +146,9 @@ class Admin(Base):
     # Deactivated admins cannot log in. We never delete them, so the
     # "created_by" / "status_updated_by" history stays meaningful.
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # True = this person is ALSO a main admin (can manage the team and run the
+    # storage cleanup). Optional column (empty = no), so existing databases
+    # get it added automatically.
+    is_owner: Mapped[bool | None] = mapped_column(Boolean, nullable=True, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     created_by: Mapped[str | None] = mapped_column(String(254), nullable=True)

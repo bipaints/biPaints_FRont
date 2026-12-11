@@ -38,6 +38,7 @@ import {
 } from '../api/careers';
 import type { AdminSession, Application, ApplicationStatus, Job, NewJob, TeamMember } from '../api/careers';
 import ResumePreviewModal from '../components/ResumePreviewModal';
+import StorageMeter from '../components/careers/StorageMeter';
 import PasswordInput from '../components/ui/PasswordInput';
 import './careers.css';
 
@@ -167,6 +168,9 @@ function Dashboard({ session, onError, onLogout }: { session: AdminSession; onEr
 
   useEffect(reload, [reload]);
 
+  // Bumped by "Refresh" so the storage meter reloads too.
+  const [storageKey, setStorageKey] = useState(0);
+
   // Numbers for the summary cards (recalculated only when the data changes).
   const stats = useMemo(() => {
     const count = (status: ApplicationStatus) => applications.filter((a) => a.status === status).length;
@@ -200,7 +204,16 @@ function Dashboard({ session, onError, onLogout }: { session: AdminSession; onEr
           </span>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" className="cr-btn cr-btn-outline" onClick={reload} disabled={loading} title="Load the latest data">
+          <button
+            type="button"
+            className="cr-btn cr-btn-outline"
+            onClick={() => {
+              reload();
+              setStorageKey((k) => k + 1);
+            }}
+            disabled={loading}
+            title="Load the latest data"
+          >
             <RefreshCw size={15} /> Refresh
           </button>
           <button type="button" className="cr-btn cr-btn-outline" onClick={onLogout}>
@@ -232,6 +245,9 @@ function Dashboard({ session, onError, onLogout }: { session: AdminSession; onEr
           <span className="cr-stat-label">Hired</span>
         </button>
       </div>
+
+      {/* Storage meter (+ cleanup for the main admin) */}
+      <StorageMeter session={session} onError={onError} refreshKey={storageKey} onCleaned={reload} />
 
       <div className="cr-tabs" role="tablist">
         <button type="button" role="tab" className="cr-tab" aria-selected={tab === 'applications'} onClick={() => setTab('applications')}>
@@ -486,10 +502,19 @@ function ApplicationsTab(props: ApplicationsTabProps) {
                     <button type="button" className="cr-btn cr-btn-primary cr-btn-small" onClick={() => setPreviewIndex(i)}>
                       <Eye size={14} /> View
                     </button>{' '}
-                    <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => download(a)}>
-                      Download
-                    </button>
-                    <div className="cr-muted">{formatSize(a.resume_size)}</div>
+                    {a.resume_removed_at ? (
+                      // The file was removed by the storage cleanup; the details stay.
+                      <div className="cr-muted" style={{ marginTop: 4 }}>
+                        Resume removed (cleanup)
+                      </div>
+                    ) : (
+                      <>
+                        <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => download(a)}>
+                          Download
+                        </button>
+                        <div className="cr-muted">{formatSize(a.resume_size)}</div>
+                      </>
+                    )}
                   </td>
                   <td>
                     <select
@@ -897,6 +922,7 @@ function TextField(props: {
 // TEAM TAB (main admin only)
 // ===========================================================================
 const EMPTY_MEMBER = { full_name: '', email: '', password: '' };
+// (is_owner is kept in its own state: it is a tick box, not text)
 
 function TeamTab({ session, onError }: { session: AdminSession; onError: (err: unknown) => string }) {
   const [members, setMembers] = useState<TeamMember[]>([]);
@@ -905,6 +931,7 @@ function TeamTab({ session, onError }: { session: AdminSession; onError: (err: u
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [makeOwner, setMakeOwner] = useState(false); // "Main admin" tick box
 
   useEffect(() => {
     teamList(session.token)
@@ -930,12 +957,13 @@ function TeamTab({ session, onError }: { session: AdminSession; onError: (err: u
 
     setSaving(true);
     try {
-      const member = await teamAdd(session.token, { ...form, full_name: form.full_name.trim(), email: form.email.trim() });
+      const member = await teamAdd(session.token, { ...form, full_name: form.full_name.trim(), email: form.email.trim(), is_owner: makeOwner });
       setMembers((old) => [member, ...old]);
       setForm(EMPTY_MEMBER);
+      setMakeOwner(false);
       setMessage({
         ok: true,
-        text: `${member.full_name} can now log in at /admin/careers with ${member.email}. Share the password with them privately (not by email in plain text if you can avoid it).`,
+        text: `${member.full_name} can now log in at /admin/careers with ${member.email}${member.is_owner ? ' as a MAIN admin' : ''}. Share the password with them privately (not by email in plain text if you can avoid it).`,
       });
     } catch (err) {
       if (err instanceof ApiError) setFormErrors(err.fieldErrors);
@@ -950,6 +978,19 @@ function TeamTab({ session, onError }: { session: AdminSession; onError: (err: u
     if (!window.confirm(`${action} ${member.full_name}?`)) return;
     try {
       const updated = await teamUpdate(session.token, member.id, { is_active: !member.is_active });
+      setMembers((old) => old.map((m) => (m.id === updated.id ? updated : m)));
+    } catch (err) {
+      window.alert(onError(err));
+    }
+  }
+
+  async function toggleOwner(member: TeamMember) {
+    const question = member.is_owner
+      ? `Remove main-admin rights from ${member.full_name}?\nThey stay an HR admin (jobs + applications), but can no longer manage the team or run the storage cleanup.`
+      : `Make ${member.full_name} a MAIN admin?\nThey will be able to add/deactivate admins and run the storage cleanup, just like you.`;
+    if (!window.confirm(question)) return;
+    try {
+      const updated = await teamUpdate(session.token, member.id, { is_owner: !member.is_owner });
       setMembers((old) => old.map((m) => (m.id === updated.id ? updated : m)));
     } catch (err) {
       window.alert(onError(err));
@@ -976,7 +1017,8 @@ function TeamTab({ session, onError }: { session: AdminSession; onError: (err: u
       <section className="cr-card">
         <h2 className="cr-card-title">Add an HR admin</h2>
         <p className="cr-muted" style={{ marginTop: -8, marginBottom: 16 }}>
-          Team members can create and close jobs and manage applications. Only you (the main admin) can manage the team.
+          HR admins can create and close jobs and manage applications. Main admins can also manage the team and run the storage
+          cleanup.
         </p>
         <form className="cr-form" onSubmit={handleAdd} noValidate>
           {message && <div className={`cr-alert ${message.ok ? 'cr-alert-success' : 'cr-alert-error'}`}>{message.text}</div>}
@@ -997,6 +1039,12 @@ function TeamTab({ session, onError }: { session: AdminSession; onError: (err: u
               onChange={(e) => update('password', e.target.value)}
             />
           </div>
+          <label className="cr-checkbox">
+            <input type="checkbox" checked={makeOwner} onChange={(e) => setMakeOwner(e.target.checked)} />
+            <span>
+              <strong>Main admin</strong> — can also manage the team and run the storage cleanup
+            </span>
+          </label>
           <div>
             <button type="submit" className="cr-btn cr-btn-primary" disabled={saving}>
               {saving ? 'Adding…' : 'Add admin'}
@@ -1016,32 +1064,51 @@ function TeamTab({ session, onError }: { session: AdminSession; onError: (err: u
                 <tr>
                   <th>Name</th>
                   <th>Email</th>
+                  <th>Role</th>
                   <th>Added</th>
                   <th>Status</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody>
-                {members.map((m) => (
+                {members.map((m) => {
+                  // Your own row: you cannot deactivate yourself or remove your own rights.
+                  const isMe = m.email === session.email.trim().toLowerCase();
+                  return (
                   <tr key={m.id}>
                     <td>
                       <strong>{m.full_name}</strong>
                     </td>
                     <td>{m.email}</td>
+                    <td>
+                      <span className={`cr-badge ${m.is_owner ? 'cr-badge-shortlisted' : 'cr-badge-new'}`}>{m.is_owner ? 'Main admin' : 'HR admin'}</span>
+                    </td>
                     <td>{formatDate(m.created_at)}</td>
                     <td>
                       <span className={`cr-badge ${m.is_active ? 'cr-badge-open' : 'cr-badge-closed'}`}>{m.is_active ? 'Active' : 'Deactivated'}</span>
                     </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => toggleActive(m)}>
-                        {m.is_active ? 'Deactivate' : 'Reactivate'}
-                      </button>{' '}
-                      <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => newPassword(m)}>
-                        New password
-                      </button>
+                    <td>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {isMe ? (
+                          <span className="cr-muted">This is you</span>
+                        ) : (
+                          <>
+                            <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => toggleOwner(m)}>
+                              {m.is_owner ? 'Remove main admin' : 'Make main admin'}
+                            </button>
+                            <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => toggleActive(m)}>
+                              {m.is_active ? 'Deactivate' : 'Reactivate'}
+                            </button>
+                          </>
+                        )}
+                        <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => newPassword(m)}>
+                          New password
+                        </button>
+                      </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

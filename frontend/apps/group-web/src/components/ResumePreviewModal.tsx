@@ -59,14 +59,21 @@ export default function ResumePreviewModal(props: Props) {
   // us a new application object; we do not want to download the file again.)
   const applicationId = application?.id;
   const fileName = application?.resume_filename ?? '';
+  // Set when the storage cleanup removed this resume file.
+  const removedAt = application?.resume_removed_at ?? null;
 
   // ---- Load + prepare the resume whenever another application is shown ----
   useEffect(() => {
     if (applicationId === undefined) return;
     let active = true; // ignore results if HR already moved to another one
     let objectUrl = '';
-    setPreview({ kind: 'loading' });
     setBlob(null);
+    if (removedAt) {
+      // Nothing to download: show why instead.
+      setPreview({ kind: 'none', message: `This resume was removed during storage cleanup on ${formatDate(removedAt)}. The candidate's details are kept.` });
+      return;
+    }
+    setPreview({ kind: 'loading' });
 
     (async () => {
       try {
@@ -97,7 +104,7 @@ export default function ResumePreviewModal(props: Props) {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [applicationId, fileName, token, onError]);
+  }, [applicationId, fileName, removedAt, token, onError, formatDate]);
 
   // ---- Popup behaviour: no page scroll behind, Escape + arrow keys ----
   useEffect(() => {

@@ -1281,3 +1281,107 @@ button.cr-stat:hover {
     animation: none;
   }
 }
+
+/* =========================================================================
+   STORAGE METER (HR dashboard) + cleanup panel
+   ========================================================================= */
+.cr-storage {
+  padding: 18px 22px;
+}
+.cr-storage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cr-storage-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cr-heading);
+}
+.cr-storage-title h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.cr-storage-figure {
+  font-size: 14px;
+}
+.cr-storage-ok { color: var(--cr-success); }
+.cr-storage-warning { color: var(--cr-accent-text); }
+.cr-storage-danger { color: var(--cr-error); }
+.cr-storage-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #eef2f6;
+  overflow: hidden;
+}
+.cr-storage-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.cr-storage-fill-ok { background: var(--cr-success); }
+.cr-storage-fill-warning { background: var(--cr-accent); }
+.cr-storage-fill-danger { background: var(--cr-error); }
+.cr-storage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+.cr-cleanup {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--cr-border);
+  border-radius: 12px;
+  background: var(--cr-bg);
+}
+.cr-cleanup-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--cr-accent-soft);
+  color: var(--cr-accent-text);
+  font-size: 14px;
+}
+/* Red button for actions that cannot be undone */
+.cr-btn-danger {
+  background: var(--cr-error);
+  border-color: var(--cr-error);
+  color: #fff;
+}
+.cr-btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* Tick box with a label (e.g. "Main admin" in the Team form) */
+.cr-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--cr-body);
+  cursor: pointer;
+}
+.cr-checkbox input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--cr-primary);
+  cursor: pointer;
+}
+.cr-checkbox strong {
+  color: var(--cr-heading);
+}

@@ -4,7 +4,8 @@
  * Public:  getOpenJobs(), submitApplication()
  * HR only: hrLogin(), adminListJobs(), adminCreateJob(), adminSetJobOpen(),
  *          adminListApplications(), adminDownloadResume(), adminSetStatus()
- * Main admin only: teamList(), teamAdd(), teamUpdate()
+ * Main admin only: teamList(), teamAdd(), teamUpdate(), adminStorageCleanup()
+ * Storage meter:   adminStorage()
  *
  * The API address comes from VITE_API_URL (same as the Subscribe form):
  *   local:   .env.local       -> VITE_API_URL=http://localhost:8000
@@ -88,7 +89,23 @@ export interface Application {
   status: ApplicationStatus;
   status_updated_by: string | null;
   status_updated_at: string | null;
+  resume_removed_at?: string | null; // set = the resume file was removed by storage cleanup
   created_at: string;
+}
+
+/** Numbers for the storage meter on the HR dashboard. */
+export interface StorageInfo {
+  used_bytes: number; // the whole database
+  limit_bytes: number; // the plan size (512 MB on Neon free)
+  resumes_bytes: number; // resume files still stored
+  resumes_stored: number;
+  applications: number;
+}
+
+export interface CleanupResult {
+  dry_run: boolean;
+  resumes: number; // how many resume files are (or would be) removed
+  bytes_freed: number;
 }
 
 /** Who is logged in on the admin page (saved in sessionStorage). */
@@ -105,6 +122,7 @@ export interface TeamMember {
   full_name: string;
   email: string;
   is_active: boolean;
+  is_owner: boolean; // true = also a main admin (team + storage cleanup)
   created_at: string;
   created_by: string | null;
 }
@@ -311,15 +329,39 @@ export function teamList(token: string): Promise<TeamMember[]> {
   return requestJson<TeamMember[]>('/api/careers/admin/team', 'GET', undefined, token);
 }
 
-export function teamAdd(token: string, member: { full_name: string; email: string; password: string }): Promise<TeamMember> {
+export function teamAdd(
+  token: string,
+  member: { full_name: string; email: string; password: string; is_owner: boolean },
+): Promise<TeamMember> {
   return requestJson<TeamMember>('/api/careers/admin/team', 'POST', member, token);
 }
 
-/** Deactivate/reactivate (is_active) and/or set a new password. */
+/** Deactivate/reactivate (is_active), set a new password, and/or give or remove main-admin rights (is_owner). */
 export function teamUpdate(
   token: string,
   memberId: number,
-  changes: { is_active?: boolean; password?: string },
+  changes: { is_active?: boolean; password?: string; is_owner?: boolean },
 ): Promise<TeamMember> {
   return requestJson<TeamMember>(`/api/careers/admin/team/${memberId}`, 'PATCH', changes, token);
 }
+
+// ===========================================================================
+// STORAGE — meter (all HR) + cleanup (main admin only)
+// ===========================================================================
+export function adminStorage(token: string): Promise<StorageInfo> {
+  return requestJson<StorageInfo>('/api/careers/admin/storage', 'GET', undefined, token);
+}
+
+/**
+ * Remove the resume FILES of Rejected applications older than `olderThanDays`.
+ * dryRun=true only counts (the preview); dryRun=false really removes them.
+ */
+export function adminStorageCleanup(token: string, olderThanDays: number, dryRun: boolean): Promise<CleanupResult> {
+  return requestJson<CleanupResult>(
+    '/api/careers/admin/storage/cleanup',
+    'POST',
+    { older_than_days: olderThanDays, dry_run: dryRun },
+    token,
+  );
+}
+

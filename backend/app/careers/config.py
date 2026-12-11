@@ -59,6 +59,11 @@ class CareersSettings(BaseSettings):
     # Biggest resume we accept, in megabytes.
     MAX_RESUME_MB: int = 5
 
+    # ---- Storage meter -----------------------------------------------------
+    # Size of the database plan, shown as "X MB of 512 MB used" on the HR
+    # dashboard. Neon's free plan = 512 MB. Change it if you upgrade.
+    CAREERS_STORAGE_LIMIT_MB: int = 512
+
     @property
     def is_admin_configured(self) -> bool:
         """True only when all HR login values are set and strong enough.

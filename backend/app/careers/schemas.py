@@ -63,6 +63,8 @@ class AdminCreate(InputModel):
     email: EmailStr = Field(max_length=254)
     # The temporary password the main admin gives to the new person.
     password: str = Field(min_length=8, max_length=200)
+    # True = also a main admin (can manage the team + storage cleanup).
+    is_owner: bool = False
 
 
 class AdminUpdate(InputModel):
@@ -70,6 +72,7 @@ class AdminUpdate(InputModel):
 
     is_active: bool | None = None
     password: str | None = Field(default=None, min_length=8, max_length=200)
+    is_owner: bool | None = None  # give (true) / remove (false) main-admin rights
 
 
 class AdminOut(BaseModel):
@@ -79,9 +82,16 @@ class AdminOut(BaseModel):
     full_name: str
     email: str
     is_active: bool
+    is_owner: bool = False
     created_at: datetime
     created_by: str | None
     # NOTE: password_hash is deliberately NOT here -> never sent out.
+
+    @field_validator("is_owner", mode="before")
+    @classmethod
+    def empty_means_no(cls, value: bool | None) -> bool:
+        # Rows created before this column existed have NULL -> "not owner".
+        return bool(value)
 
 
 # =============================================================================
@@ -257,4 +267,34 @@ class ApplicationOut(BaseModel):
     status: str
     status_updated_by: str | None
     status_updated_at: datetime | None
+    resume_removed_at: datetime | None = None  # set = the resume file was cleaned up
     created_at: datetime
+
+
+# =============================================================================
+# Storage meter + cleanup
+# =============================================================================
+class StorageInfo(BaseModel):
+    """Numbers for the storage meter on the HR dashboard."""
+
+    used_bytes: int  # the whole database
+    limit_bytes: int  # the plan size (CAREERS_STORAGE_LIMIT_MB)
+    resumes_bytes: int  # space taken by resume files still stored
+    resumes_stored: int  # how many resume files are still stored
+    applications: int  # all applications (with or without resume)
+
+
+class CleanupRequest(InputModel):
+    """Remove resume FILES of Rejected applications older than N days."""
+
+    # 30 days minimum (so nothing recent is touched), 10 years maximum.
+    older_than_days: int = Field(ge=30, le=3650)
+    # True = only count what WOULD be removed (the preview); nothing changes.
+    dry_run: bool = True
+
+
+class CleanupResult(BaseModel):
+    dry_run: bool
+    resumes: int  # how many resume files are (or would be) removed
+    bytes_freed: int  # how much space that is
+
