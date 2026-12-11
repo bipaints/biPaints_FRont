@@ -37,3 +37,7 @@ backend/staticfiles/
 .vercel
 .DS_Store
 Thumbs.db
+
+# ---- Careers module: local SQLite database (holds applicant data) ----
+*.db
+*.db-journal

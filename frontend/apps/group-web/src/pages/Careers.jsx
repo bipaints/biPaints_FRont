@@ -33,6 +33,8 @@ import {
   EASE_OUT,
 } from '../lib/motion';
 import { useLanguage } from '../context/LanguageContext';
+import { getOpenJobs } from '../api/careers';
+import ApplyJobModal from '../components/ApplyJobModal';
 
 // ─────────────────────────────────────────────────────────
 // SECTION 1 — HERO
@@ -241,28 +243,46 @@ function LifeAtBi() {
 
 // ─────────────────────────────────────────────────────────
 // SECTION 3 — OPEN OPPORTUNITIES  (filter + job cards)
+// Jobs come LIVE from the Careers API (only jobs HR marked as open).
+// "Apply Now" opens the application popup (components/ApplyJobModal.tsx).
 // ─────────────────────────────────────────────────────────
-const JOBS = [
-  { titleKey: 'job1Title', unitKey: 'job1Unit', locKey: 'job1Location', typeKey: 'job1Type', filterUnit: 'Paints & Coatings' },
-  { titleKey: 'job2Title', unitKey: 'job2Unit', locKey: 'job2Location', typeKey: 'job2Type', filterUnit: 'Engineering Services' },
-  { titleKey: 'job3Title', unitKey: 'job3Unit', locKey: 'job3Location', typeKey: 'job3Type', filterUnit: 'Group Operations' },
-];
-
 function OpenOpportunities() {
   const { t } = useLanguage();
   const [filter, setFilter] = useState('All businesses');
+  const [jobs, setJobs] = useState([]); // open jobs from the API
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [applyJobId, setApplyJobId] = useState(null); // job id = popup open
 
+  // Load the open jobs once, when the section first appears.
+  useEffect(() => {
+    let active = true; // ignore the answer if the page was left meanwhile
+    getOpenJobs()
+      .then((data) => active && setJobs(data))
+      .catch((err) => active && setLoadError(err.message))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Filter dropdown: "All businesses" + every business that has an open job.
+  const businesses = [...new Set(jobs.map((job) => job.business))];
   const filterOptions = [
     { value: 'All businesses', label: t('careers.filterAll') },
-    { value: 'Paints & Coatings', label: t('careers.filterPaints') },
-    { value: 'Engineering Services', label: t('careers.filterEngineering') },
-    { value: 'Group Operations', label: t('careers.filterOperations') },
+    ...businesses.map((name) => ({ value: name, label: name })),
   ];
 
   const visibleJobs =
     filter === 'All businesses'
-      ? JOBS
-      : JOBS.filter((j) => j.filterUnit === filter);
+      ? jobs
+      : jobs.filter((job) => job.business === filter);
+
+  // Text shown instead of the list while loading / on error / when empty.
+  let statusText = '';
+  if (loading) statusText = 'Loading open positions…';
+  else if (loadError) statusText = 'We could not load the open positions right now. Please refresh the page in a minute.';
+  else if (visibleJobs.length === 0) statusText = 'There are no open positions at the moment. Please check back soon.';
 
   return (
     <section
@@ -332,9 +352,24 @@ function OpenOpportunities() {
 
         {/* Job listing cards */}
         <div className="flex flex-col items-start w-full" style={{ gap: 12 }}>
-          {visibleJobs.map((job) => (
+          {statusText && (
+            <p
+              className="w-full bg-white m-0"
+              role="status"
+              style={{
+                padding: '24px 28px',
+                borderRadius: 8,
+                border: '1px solid #e5e7eb',
+                fontSize: 14,
+                color: '#6b7280',
+              }}
+            >
+              {statusText}
+            </p>
+          )}
+          {!loading && visibleJobs.map((job) => (
             <motion.div
-              key={job.titleKey}
+              key={job.id}
               initial="hidden"
               whileInView="visible"
               viewport={viewportOnce}
@@ -356,10 +391,10 @@ function OpenOpportunities() {
                   className="m-0"
                   style={{ fontWeight: 700, fontSize: 20, color: '#0f1f3d' }}
                 >
-                  {t(`careers.${job.titleKey}`)}
+                  {job.title}
                 </h3>
                 <span style={{ fontSize: 13, color: '#c8963e' }}>
-                  {t(`careers.${job.unitKey}`)}
+                  {job.business}
                 </span>
               </div>
 
@@ -369,14 +404,18 @@ function OpenOpportunities() {
                 style={{ gap: 24 }}
               >
                 <span style={{ fontSize: 13, color: '#6b7280' }}>
-                  {t(`careers.${job.locKey}`)}
+                  {job.location}
                 </span>
                 <span style={{ fontSize: 13, color: '#6b7280' }}>
-                  {t(`careers.${job.typeKey}`)}
+                  {job.job_type}
                 </span>
-                <a
-                  href="/contact"
-                  className="group inline-flex items-center shrink-0"
+                <span style={{ fontSize: 13, color: '#6b7280' }}>
+                  {job.experience}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setApplyJobId(job.id)}
+                  className="group inline-flex items-center shrink-0 bg-transparent cursor-pointer"
                   style={{
                     gap: 6,
                     padding: '10px 20px',
@@ -387,17 +426,26 @@ function OpenOpportunities() {
                   <span
                     style={{ fontWeight: 600, fontSize: 13, color: '#1a5276' }}
                   >
-                    {t('careers.viewRole')}
+                    Apply Now
                   </span>
                   <ArrowRight
                     size={14}
                     className="text-[#1a5276] transition-transform duration-300 group-hover:translate-x-1"
                   />
-                </a>
+                </button>
               </div>
             </motion.div>
           ))}
         </div>
+
+        {/* Application popup — shown only after "Apply Now" is clicked */}
+        {applyJobId !== null && (
+          <ApplyJobModal
+            jobs={jobs}
+            initialJobId={applyJobId}
+            onClose={() => setApplyJobId(null)}
+          />
+        )}
 
         {/* Footer line */}
         <motion.p
@@ -409,8 +457,7 @@ function OpenOpportunities() {
           style={{ fontSize: 14, color: '#6b7280' }}
         >
           {t('careers.jobsFooter')}
-        </motion.p>
-      </div>
+        </motion.p>      </div>
     </section>
   );
 }

@@ -23,6 +23,7 @@ import Investors from './pages/Investors';
 import Newsroom from './pages/Newsroom';
 import ECommerce from './pages/ECommerce';
 import Careers from './pages/Careers';
+import AdminCareers from './pages/AdminCareers';
 import BusinessPage from './components/BusinessPage';
 import { BUSINESS_PAGES } from './data/businessData';
 import { useLanguage } from './context/LanguageContext';
@@ -48,6 +49,7 @@ const PAGE_ROUTES: Record<string, ComponentType | undefined> = {
   '/newsroom': Newsroom,
   '/ecommerce': ECommerce,
   '/careers': Careers,
+  '/admin/careers': AdminCareers, // HR admin page (not in the menu, login required)
 };
 
 /**
@@ -332,8 +334,9 @@ function App() {
         )}
       </main>
 
-      {/* Corporate Footer with Newsletter Subscription, Directory & Legal Bar */}
-      <Footer />
+      {/* Corporate Footer with Newsletter Subscription, Directory & Legal Bar
+          (not on the HR admin page: HR does not need the public contact form) */}
+      {currentRoute !== '/admin/careers' && <Footer />}
 
       {/* Hidden Google Translate widget (driven by <LanguageSwitcher />). Keep exactly one. */}
       <div id="google_translate_element" className="notranslate" translate="no" aria-hidden="true" />

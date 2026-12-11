@@ -1,6 +1,6 @@
 import React, { Fragment, useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronDown, ChevronRight, ArrowRight, ExternalLink, Search } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, ArrowRight, ExternalLink, Search, UserRound } from "lucide-react";
 import { EASE_OUT } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -216,7 +216,10 @@ export default function Header({ currentRoute = "/" }) {
       </AnimatePresence>
 
       {/* ── Desktop ── */}
-      <div className="hidden xl:flex items-center justify-between px-15 h-18 mx-auto w-full relative z-10 bg-white">
+      {/* Spacing grows with the screen: laptops (1280-1699px) get tighter
+          padding/gaps so the logo never touches the menu; big screens keep the
+          original roomy spacing. gap-8 = minimum space between logo and menu. */}
+      <div className="hidden xl:flex items-center justify-between gap-8 px-8 min-[1440px]:px-12 min-[1700px]:px-15 h-18 mx-auto w-full relative z-10 bg-white">
         <a href="/" className="shrink-0 notranslate" translate="no" onClick={closeDropdown}>
           <img
             src="/bi-logo.svg"
@@ -225,7 +228,7 @@ export default function Header({ currentRoute = "/" }) {
           />
         </a>
 
-        <nav className="flex items-center gap-5.75 2xl:gap-9.75">
+        <nav className="flex items-center gap-3.5 min-[1440px]:gap-5 min-[1700px]:gap-9.75">
           {NAV_ITEMS.map((item) => (
             <div
               key={item.key}
@@ -519,6 +522,19 @@ export default function Header({ currentRoute = "/" }) {
               <Search size={18} />
             </button>
           </div>
+
+          {/* HR Login (Careers admin) — small icon, the label shows on hover */}
+          <a
+            href="/admin/careers"
+            aria-label="HR Login"
+            title="HR Login"
+            aria-current={currentRoute === "/admin/careers" ? "page" : undefined}
+            className={`flex items-center hover:text-brand ${currentRoute === "/admin/careers" ? "text-brand" : "text-black"}`}
+            style={{ transition: "color 0.2s ease-in-out" }}
+            onClick={closeDropdown}
+          >
+            <UserRound size={19} />
+          </a>
         </nav>
       </div>
 
@@ -619,6 +635,16 @@ export default function Header({ currentRoute = "/" }) {
                   </a>
                 )
               )}
+
+              {/* HR Login (Careers admin) */}
+              <a
+                href="/admin/careers"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2 px-4 py-3 text-small font-bold uppercase text-ink-dark hover:text-brand hover:bg-black/3 rounded"
+                style={{ transition: "all 0.22s ease-in-out" }}
+              >
+                <UserRound size={16} /> HR Login
+              </a>
 
               <div className="px-4 pt-3">
                 <LanguageSwitcher variant="pills" />

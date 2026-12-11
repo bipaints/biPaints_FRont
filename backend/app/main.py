@@ -17,6 +17,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 
+from app.careers import create_tables as create_careers_tables
+from app.careers import router as careers_router
 from app.config import get_settings
 from app.rate_limit import limiter
 from app.routes import subscribe
@@ -51,8 +53,10 @@ app.add_middleware(
     allow_origins=settings.allowed_origins_list,
     allow_origin_regex=settings.ALLOWED_ORIGIN_REGEX or None,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    # PATCH + Authorization are used by the Careers HR admin page
+    # (close/reopen jobs, change status, send the login token).
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # ---- Rate limiting ---------------------------------------------------------
@@ -115,6 +119,16 @@ def health() -> dict[str, str]:
 
 
 app.include_router(subscribe.router)
+app.include_router(careers_router)
+
+# ---- Careers tables ----------------------------------------------------------
+# Creates careers_jobs / careers_applications if missing (existing data is
+# never touched). Wrapped in try/except: if the database is unreachable, we
+# only log the error, so the API (and the Subscribe form) still starts.
+try:
+    create_careers_tables()
+except Exception:
+    logger.exception("Careers: could not create database tables (check CAREERS_DATABASE_URL)")
 
 logger.info(
     "BI Paints API started (env=%s, email_provider=%s, auto_reply=%s, origins=%s)",
