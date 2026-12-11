@@ -6,24 +6,23 @@
  * Sections (top → bottom):
  *  1. Hero           – career-hero.jpg + left-side gradient + heading + CTA text
  *  2. Life at BI     – 3 icon cards (Grow, Belong, Impact)
- *  3. Open Jobs      – filter dropdown + 3 job listing rows
+ *  3. Open Jobs      – live jobs from the API (components/careers/OpenPositions.tsx)
  *  4. Why BI Group   – 3 icon cards (Diverse roles, Recognition, Culture)
  *
  * Design tokens reused from src/index.css
  * Animation helpers reused from src/lib/motion.js
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowUp,
+  ArrowDown,
   Users,
   Zap,
   Briefcase,
   Award,
   Heart,
-  ArrowRight,
-  ChevronDown,
 } from 'lucide-react';
 import {
   fadeUp,
@@ -33,8 +32,8 @@ import {
   EASE_OUT,
 } from '../lib/motion';
 import { useLanguage } from '../context/LanguageContext';
-import { getOpenJobs } from '../api/careers';
-import ApplyJobModal from '../components/ApplyJobModal';
+import OpenPositions from '../components/careers/OpenPositions';
+import './careers.css';
 
 // ─────────────────────────────────────────────────────────
 // SECTION 1 — HERO
@@ -118,6 +117,21 @@ function CareersHero() {
           >
             {t('careers.heroDesc')}
           </motion.p>
+
+          {/* Call to action: scrolls smoothly to "Find your next role" */}
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.85 }}
+            className="cr-hero-cta"
+            onClick={() =>
+              document.getElementById('open-positions')?.scrollIntoView({ behavior: 'smooth' })
+            }
+          >
+            {t('careers.heroCta')}
+            <ArrowDown size={18} className="cr-hero-cta-arrow" aria-hidden="true" />
+          </motion.button>
         </div>
       </div>
     </section>
@@ -242,225 +256,10 @@ function LifeAtBi() {
 }
 
 // ─────────────────────────────────────────────────────────
-// SECTION 3 — OPEN OPPORTUNITIES  (filter + job cards)
-// Jobs come LIVE from the Careers API (only jobs HR marked as open).
-// "Apply Now" opens the application popup (components/ApplyJobModal.tsx).
+// SECTION 3 — OPEN OPPORTUNITIES  ("Find your next role")
+// Live jobs from the Careers API, job cards, details drawer and the Apply
+// popup. All of it lives in components/careers/OpenPositions.tsx.
 // ─────────────────────────────────────────────────────────
-function OpenOpportunities() {
-  const { t } = useLanguage();
-  const [filter, setFilter] = useState('All businesses');
-  const [jobs, setJobs] = useState([]); // open jobs from the API
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [applyJobId, setApplyJobId] = useState(null); // job id = popup open
-
-  // Load the open jobs once, when the section first appears.
-  useEffect(() => {
-    let active = true; // ignore the answer if the page was left meanwhile
-    getOpenJobs()
-      .then((data) => active && setJobs(data))
-      .catch((err) => active && setLoadError(err.message))
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Filter dropdown: "All businesses" + every business that has an open job.
-  const businesses = [...new Set(jobs.map((job) => job.business))];
-  const filterOptions = [
-    { value: 'All businesses', label: t('careers.filterAll') },
-    ...businesses.map((name) => ({ value: name, label: name })),
-  ];
-
-  const visibleJobs =
-    filter === 'All businesses'
-      ? jobs
-      : jobs.filter((job) => job.business === filter);
-
-  // Text shown instead of the list while loading / on error / when empty.
-  let statusText = '';
-  if (loading) statusText = 'Loading open positions…';
-  else if (loadError) statusText = 'We could not load the open positions right now. Please refresh the page in a minute.';
-  else if (visibleJobs.length === 0) statusText = 'There are no open positions at the moment. Please check back soon.';
-
-  return (
-    <section
-      style={{ background: '#f6f7f8', paddingTop: 80, paddingBottom: 80 }}
-    >
-      <div
-        className="flex flex-col items-start px-6 sm:px-10 lg:px-35"
-        style={{ gap: 32 }}
-      >
-        {/* Header row */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          variants={fadeUp}
-          className="flex flex-col sm:flex-row sm:items-end sm:justify-between w-full"
-          style={{ gap: 20 }}
-        >
-          <div className="flex flex-col items-start" style={{ gap: 12 }}>
-            <p
-              className="font-inter uppercase m-0"
-              style={{
-                fontWeight: 700,
-                fontSize: 13,
-                letterSpacing: '3px',
-                color: '#c8963e',
-              }}
-            >
-              {t('careers.jobsEyebrow')}
-            </p>
-            <h2
-              className="m-0"
-              style={{ fontWeight: 700, fontSize: 34, color: '#0f1f3d' }}
-            >
-              {t('careers.jobsHeading')}
-            </h2>
-          </div>
-
-          {/* Filter dropdown */}
-          <div className="relative shrink-0">
-            <select
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              aria-label={t('careers.filterLabel')}
-              className="appearance-none bg-white outline-none cursor-pointer"
-              style={{
-                border: '1px solid #e5e7eb',
-                borderRadius: 8,
-                padding: '12px 40px 12px 18px',
-                fontSize: 13,
-                color: '#20252b',
-              }}
-            >
-              {filterOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={14}
-              className="pointer-events-none absolute text-[#6b7280]"
-              style={{ right: 16, top: '50%', transform: 'translateY(-50%)' }}
-            />
-          </div>
-        </motion.div>
-
-        {/* Job listing cards */}
-        <div className="flex flex-col items-start w-full" style={{ gap: 12 }}>
-          {statusText && (
-            <p
-              className="w-full bg-white m-0"
-              role="status"
-              style={{
-                padding: '24px 28px',
-                borderRadius: 8,
-                border: '1px solid #e5e7eb',
-                fontSize: 14,
-                color: '#6b7280',
-              }}
-            >
-              {statusText}
-            </p>
-          )}
-          {!loading && visibleJobs.map((job) => (
-            <motion.div
-              key={job.id}
-              initial="hidden"
-              whileInView="visible"
-              viewport={viewportOnce}
-              variants={fadeUp}
-              className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full bg-white"
-              style={{
-                gap: 20,
-                padding: '24px 28px',
-                borderRadius: 8,
-                border: '1px solid #e5e7eb',
-              }}
-            >
-              {/* Left — title + unit */}
-              <div
-                className="flex flex-col items-start"
-                style={{ gap: 8 }}
-              >
-                <h3
-                  className="m-0"
-                  style={{ fontWeight: 700, fontSize: 20, color: '#0f1f3d' }}
-                >
-                  {job.title}
-                </h3>
-                <span style={{ fontSize: 13, color: '#c8963e' }}>
-                  {job.business}
-                </span>
-              </div>
-
-              {/* Right — location, type, CTA */}
-              <div
-                className="flex flex-wrap items-center"
-                style={{ gap: 24 }}
-              >
-                <span style={{ fontSize: 13, color: '#6b7280' }}>
-                  {job.location}
-                </span>
-                <span style={{ fontSize: 13, color: '#6b7280' }}>
-                  {job.job_type}
-                </span>
-                <span style={{ fontSize: 13, color: '#6b7280' }}>
-                  {job.experience}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setApplyJobId(job.id)}
-                  className="group inline-flex items-center shrink-0 bg-transparent cursor-pointer"
-                  style={{
-                    gap: 6,
-                    padding: '10px 20px',
-                    borderRadius: 999,
-                    border: '1px solid #1a5276',
-                  }}
-                >
-                  <span
-                    style={{ fontWeight: 600, fontSize: 13, color: '#1a5276' }}
-                  >
-                    Apply Now
-                  </span>
-                  <ArrowRight
-                    size={14}
-                    className="text-[#1a5276] transition-transform duration-300 group-hover:translate-x-1"
-                  />
-                </button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Application popup — shown only after "Apply Now" is clicked */}
-        {applyJobId !== null && (
-          <ApplyJobModal
-            jobs={jobs}
-            initialJobId={applyJobId}
-            onClose={() => setApplyJobId(null)}
-          />
-        )}
-
-        {/* Footer line */}
-        <motion.p
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          variants={fadeUp}
-          className="w-full text-center m-0"
-          style={{ fontSize: 14, color: '#6b7280' }}
-        >
-          {t('careers.jobsFooter')}
-        </motion.p>      </div>
-    </section>
-  );
-}
 
 // ─────────────────────────────────────────────────────────
 // SECTION 4 — WHY BI GROUP  (3 icon cards)
@@ -594,7 +393,7 @@ export default function Careers() {
     <div className="w-full bg-white text-[#0f1f3d]">
       <CareersHero />
       <LifeAtBi />
-      <OpenOpportunities />
+      <OpenPositions />
       <WhyBiGroup />
     </div>
   );

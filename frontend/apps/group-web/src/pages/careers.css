@@ -1,159 +1,714 @@
 /*
- * Careers module styles: the "Apply" popup + the HR admin page.
+ * Careers module styles: public Careers page, job drawer, Apply popup,
+ * HR admin page, resume preview, PasswordInput.
  *
- * EVERY class starts with "cr-" so nothing here can change the look of any
- * other part of the website.
- *
- * Colours match the existing Careers page:
- *   navy #0f1f3d (headings)   gold #c8963e (accents)   blue #1a5276 (buttons)
+ * EVERY class starts with "cr-" and every variable with "--cr-", so nothing
+ * here can change the look of any other part of the website.
  */
 
-/* ---- Shared form pieces --------------------------------------------------- */
+/* =========================================================================
+   DESIGN SYSTEM — change a colour here and it changes everywhere in Careers
+   ========================================================================= */
+:root {
+  --cr-primary: #1e40af; /* main buttons, links */
+  --cr-primary-hover: #1e3a8a;
+  --cr-primary-soft: #eff6ff; /* light blue backgrounds */
+  --cr-accent: #f59e0b; /* experience pill, highlights */
+  --cr-accent-soft: #fef3c7;
+  --cr-accent-text: #92400e; /* dark amber text on the soft amber */
+  --cr-success: #16a34a;
+  --cr-success-soft: #f0fdf4;
+  --cr-error: #dc2626;
+  --cr-error-soft: #fef2f2;
+  --cr-heading: #0f172a;
+  --cr-body: #475569;
+  --cr-muted: #94a3b8;
+  --cr-bg: #f8fafc;
+  --cr-card: #ffffff;
+  --cr-border: #e2e8f0;
+  --cr-radius: 14px;
+  --cr-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --cr-shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.1);
+  /* Height of the site's fixed header (64px phones, 72px from 1280px) */
+  --cr-header-h: 64px;
+}
+@media (min-width: 1280px) {
+  :root {
+    --cr-header-h: 72px;
+  }
+}
+
+/* Business badges: each BI business gets its own soft colour */
+.cr-biz {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cr-biz-paints { background: #fef2f2; color: #b91c1c; }
+.cr-biz-modular { background: #f5f3ff; color: #6d28d9; }
+.cr-biz-electronics { background: #eff6ff; color: #1d4ed8; }
+.cr-biz-agriculture { background: #f0fdf4; color: #15803d; }
+.cr-biz-homeopathic { background: #ecfeff; color: #0e7490; }
+.cr-biz-engineering { background: #f1f5f9; color: #334155; }
+
+/* =========================================================================
+   SHARED PIECES (forms, buttons, alerts)
+   ========================================================================= */
 .cr-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .cr-label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: #20252b;
+  color: var(--cr-heading);
 }
 .cr-required {
-  color: #b42318; /* the red "*" */
+  color: var(--cr-error);
 }
 .cr-input,
 .cr-select,
 .cr-textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #d0d5dd;
-  border-radius: 8px;
+  border: 1px solid var(--cr-border);
+  border-radius: 10px;
   padding: 11px 14px;
-  font-size: 14px;
-  color: #20252b;
+  font-size: 15px;
+  color: var(--cr-heading);
   background: #fff;
   font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .cr-textarea {
   min-height: 90px;
   resize: vertical;
+  line-height: 1.6;
+}
+.cr-input::placeholder,
+.cr-textarea::placeholder {
+  color: var(--cr-muted);
 }
 .cr-input:focus,
 .cr-select:focus,
 .cr-textarea:focus {
-  outline: 2px solid #1a5276;
-  outline-offset: 1px;
-  border-color: #1a5276;
+  outline: none;
+  border-color: var(--cr-primary);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
 }
-/* Red border when a field has an error */
 .cr-input[aria-invalid='true'],
 .cr-select[aria-invalid='true'],
 .cr-textarea[aria-invalid='true'] {
-  border-color: #b42318;
+  border-color: var(--cr-error);
 }
 .cr-hint {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--cr-muted);
+  font-weight: 400;
 }
 .cr-error {
-  font-size: 12px;
-  color: #b42318;
+  font-size: 13px;
+  color: var(--cr-error);
 }
-
-/* Boxes for messages above / inside forms */
 .cr-alert {
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14px;
 }
 .cr-alert-error {
-  background: #fef3f2;
-  color: #b42318;
-  border: 1px solid #fecdca;
+  background: var(--cr-error-soft);
+  color: var(--cr-error);
+  border: 1px solid #fecaca;
 }
 .cr-alert-success {
-  background: #ecfdf3;
-  color: #067647;
-  border: 1px solid #abefc6;
+  background: var(--cr-success-soft);
+  color: #15803d;
+  border: 1px solid #bbf7d0;
 }
 
-/* Buttons */
 .cr-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 999px;
-  padding: 11px 22px;
-  font-size: 14px;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid #1a5276;
+  border: 1px solid var(--cr-primary);
   font-family: inherit;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .cr-btn-primary {
-  background: #1a5276;
+  background: var(--cr-primary);
   color: #fff;
 }
-.cr-btn-primary:hover {
-  background: #143f5b;
+.cr-btn-primary:hover:not(:disabled) {
+  background: var(--cr-primary-hover);
+  border-color: var(--cr-primary-hover);
 }
 .cr-btn-outline {
   background: #fff;
-  color: #1a5276;
+  color: var(--cr-primary);
 }
-.cr-btn-outline:hover {
-  background: #f0f5f9;
+.cr-btn-outline:hover:not(:disabled) {
+  background: var(--cr-primary-soft);
 }
 .cr-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+.cr-btn:focus-visible,
+.cr-link-btn:focus-visible,
+.cr-tab:focus-visible,
+.cr-stat:focus-visible {
+  outline: 3px solid rgba(30, 64, 175, 0.35);
+  outline-offset: 2px;
+}
 .cr-btn-small {
-  padding: 6px 14px;
-  font-size: 12px;
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.cr-btn-block {
+  width: 100%;
+}
+/* Small spinning circle for loading buttons */
+.cr-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: cr-spin 0.7s linear infinite;
+}
+@keyframes cr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cr-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cr-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  font-family: inherit;
+}
+/* Hidden visually, still read by screen readers / usable by keyboard */
+.cr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
-/* ---- Apply popup (modal) ---------------------------------------------- */
-/* The dark see-through layer behind the popup */
-.cr-overlay {
+/* ---- PasswordInput (eye toggle) ---- */
+.cr-password {
+  position: relative;
+}
+.cr-password-input {
+  padding-right: 48px; /* text never goes under the eye icon */
+}
+/* Hide the browser's own reveal icon (Edge / old IE) */
+.cr-password-input::-ms-reveal,
+.cr-password-input::-ms-clear {
+  display: none;
+}
+.cr-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--cr-body);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cr-password-toggle:hover {
+  background: var(--cr-bg);
+  color: var(--cr-heading);
+}
+.cr-password-toggle:focus-visible {
+  outline: 2px solid var(--cr-primary);
+}
+
+/* =========================================================================
+   PUBLIC CAREERS PAGE
+   ========================================================================= */
+.cr-page {
+  background: var(--cr-bg);
+  color: var(--cr-body);
+}
+/* Inter for the job cards, drawer and forms. The section heading (h2) keeps
+   the site's normal heading font so it matches the rest of the Careers page. */
+.cr-page,
+.cr-page h3 {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.cr-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.cr-section {
+  padding: 64px 0;
+}
+.cr-section-eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cr-accent);
+}
+.cr-section-title {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  color: var(--cr-heading);
+}
+
+/* ---- 3. Open positions: heading + job count ---- */
+.cr-jobs-section {
+  padding: 64px 0 80px;
+  /* soft white -> light blue, so the job cards pop */
+  background: linear-gradient(180deg, var(--cr-bg) 0%, #eef2ff 100%);
+}
+/* "View Open Positions" scrolls here. index.css already adds header space via
+   html { scroll-padding-top } AND section[id] { scroll-margin-top }, which
+   together would leave a double gap. Cancel the second one for this section. */
+section.cr-jobs-section[id] {
+  scroll-margin-top: 0;
+}
+.cr-jobs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.cr-jobs-sub {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: var(--cr-body);
+}
+/* The eye-catching "5 open roles" pill */
+.cr-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--cr-primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(30, 64, 175, 0.25);
+  white-space: nowrap;
+}
+
+/* ---- 4. Job cards ---- */
+.cr-job-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+@media (min-width: 900px) {
+  .cr-job-grid { grid-template-columns: 1fr 1fr; }
+}
+.cr-job-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--cr-card);
+  border: 1px solid var(--cr-border);
+  border-radius: var(--cr-radius);
+  padding: 22px 22px 20px;
+  box-shadow: var(--cr-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.cr-job-card-clickable {
+  cursor: pointer; /* the whole card opens the job details */
+}
+.cr-job-card-clickable:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--cr-shadow-hover);
+  border-color: var(--cr-primary); /* blue border on hover */
+}
+.cr-job-title {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--cr-heading);
+}
+.cr-job-title button {
+  all: unset;
+  cursor: pointer;
+}
+.cr-job-title button:hover {
+  color: var(--cr-primary);
+}
+.cr-job-title button:focus-visible {
+  outline: 2px solid var(--cr-primary);
+  outline-offset: 2px;
+}
+.cr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 14px;
+  color: var(--cr-body);
+}
+.cr-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.cr-meta-item svg {
+  color: var(--cr-muted);
+  flex-shrink: 0;
+}
+/* The experience pill stands out (amber) */
+.cr-exp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cr-accent-soft);
+  color: var(--cr-accent-text);
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.cr-exp-pill svg {
+  color: var(--cr-accent);
+}
+.cr-job-summary {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--cr-body);
+  /* One line only, then "…" */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cr-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cr-skill {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+}
+.cr-job-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto; /* buttons line up at the bottom of every card */
+  padding-top: 6px;
+}
+.cr-job-actions .cr-btn {
+  flex: 1; /* phones: full width */
+}
+@media (min-width: 640px) {
+  .cr-job-actions .cr-btn {
+    flex: 0 0 auto;
+    padding: 11px 28px;
+  }
+}
+
+/* ---- 7. Loading skeleton + empty state ---- */
+.cr-skeleton {
+  background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
+  background-size: 200% 100%;
+  animation: cr-shimmer 1.2s infinite;
+  border-radius: 8px;
+}
+@keyframes cr-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.cr-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  background: var(--cr-card);
+  border: 1px dashed #cbd5e1;
+  border-radius: var(--cr-radius);
+  padding: 48px 20px;
+}
+.cr-empty-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--cr-primary-soft);
+  color: var(--cr-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cr-empty h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  color: var(--cr-heading);
+}
+.cr-empty p {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-skeleton,
+  .cr-spinner {
+    animation: none;
+  }
+  .cr-job-card,
+  .cr-drawer {
+    transition: none;
+  }
+}
+
+/* =========================================================================
+   5. JOB DETAIL DRAWER (slides in from the right)
+   ========================================================================= */
+.cr-drawer-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000; /* above the site header */
-  background: rgba(15, 31, 61, 0.6);
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  justify-content: flex-end;
+}
+.cr-drawer {
+  width: min(980px, 100%);
+  height: 100%;
+  background: var(--cr-card);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 40px rgba(15, 23, 42, 0.2);
+  animation: cr-slide-in 0.25s ease-out;
+}
+@keyframes cr-slide-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+.cr-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--cr-border);
+  font-size: 14px;
+}
+.cr-icon-btn {
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--cr-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cr-icon-btn:hover {
+  background: var(--cr-bg);
+  color: var(--cr-heading);
+}
+.cr-drawer-scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+.cr-drawer-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  padding: 28px 24px 40px;
+}
+@media (min-width: 900px) {
+  .cr-drawer-layout {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    padding: 32px 32px 48px;
+  }
+}
+.cr-detail-header {
+  margin-bottom: 8px;
+}
+.cr-detail-header h2 {
+  margin: 10px 0 14px;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--cr-heading);
+}
+/* Comfortable reading */
+.cr-detail-body {
+  max-width: 720px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--cr-body);
+}
+.cr-detail-body h3 {
+  margin: 28px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cr-heading);
+}
+.cr-detail-body p {
+  margin: 0;
+  white-space: pre-line;
+}
+.cr-detail-body ul {
+  margin: 0;
+  padding-left: 22px;
+}
+.cr-detail-body li {
+  margin: 4px 0;
+}
+.cr-detail-body li::marker {
+  color: var(--cr-primary);
+}
+/* Desktop: summary + Apply stay visible while reading */
+.cr-detail-side {
+  display: none;
+}
+@media (min-width: 900px) {
+  .cr-detail-side {
+    display: block;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    background: var(--cr-bg);
+    border: 1px solid var(--cr-border);
+    border-radius: var(--cr-radius);
+    padding: 20px;
+  }
+}
+.cr-side-list {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.cr-side-list li {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cr-border);
+}
+.cr-side-list li:last-child {
+  border-bottom: none;
+}
+.cr-side-list svg {
+  color: var(--cr-muted);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.cr-side-list span {
+  display: block;
+  font-size: 12px;
+  color: var(--cr-muted);
+}
+.cr-side-list strong {
+  color: var(--cr-heading);
+  font-weight: 600;
+}
+/* Phones: Apply button stuck to the bottom of the drawer */
+.cr-drawer-bottom {
+  border-top: 1px solid var(--cr-border);
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: var(--cr-card);
+}
+@media (min-width: 900px) {
+  .cr-drawer-bottom {
+    display: none;
+  }
+}
+
+/* =========================================================================
+   6. APPLY POPUP (modal) + shared modal pieces
+   ========================================================================= */
+.cr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100; /* above the drawer */
+  background: rgba(15, 23, 42, 0.6);
   display: flex;
   align-items: flex-start;
   justify-content: center;
   padding: 40px 16px;
-  overflow-y: auto; /* long form on a small phone can scroll */
+  overflow-y: auto;
 }
 .cr-modal {
   position: relative;
   width: 100%;
   max-width: 620px;
-  background: #fff;
-  border-radius: 12px;
+  background: var(--cr-card);
+  border-radius: 16px;
   padding: 32px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+}
+@media (max-width: 480px) {
+  .cr-modal {
+    padding: 24px 18px;
+  }
 }
 .cr-modal-close {
   position: absolute;
   top: 14px;
   right: 14px;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border: none;
   background: transparent;
-  border-radius: 999px;
+  border-radius: 10px;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--cr-body);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .cr-modal-close:hover {
-  background: #f2f4f7;
+  background: var(--cr-bg);
 }
 .cr-modal-eyebrow {
   margin: 0 0 6px;
@@ -161,64 +716,150 @@
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #c8963e;
+  color: var(--cr-accent);
 }
 .cr-modal-title {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-size: 24px;
   font-weight: 700;
-  color: #0f1f3d;
-  padding-right: 30px; /* room for the close button */
+  color: var(--cr-heading);
+  padding-right: 36px; /* room for the close button */
 }
-.cr-job-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  font-size: 13px;
-  color: #6b7280;
-  margin-bottom: 14px;
-}
-.cr-job-description {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #374151;
-  white-space: pre-line; /* keep the line breaks HR typed */
-  background: #f6f7f8;
-  border-radius: 8px;
-  padding: 14px 16px;
+.cr-modal-head {
+  padding-bottom: 18px;
   margin-bottom: 22px;
-  max-height: 180px;
-  overflow-y: auto;
+  border-bottom: 1px solid var(--cr-border);
 }
 .cr-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
-/* Two inputs side by side on wide screens, stacked on phones */
 .cr-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 18px;
 }
 @media (min-width: 640px) {
-  .cr-row {
-    grid-template-columns: 1fr 1fr;
-  }
+  .cr-row { grid-template-columns: 1fr 1fr; }
 }
 
-/* ---- HR admin page ---------------------------------------------------- */
+/* Drag-and-drop resume box */
+.cr-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  background: var(--cr-bg);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cr-dropzone:hover,
+.cr-dropzone-active {
+  border-color: var(--cr-primary);
+  background: var(--cr-primary-soft);
+}
+.cr-dropzone:focus-within {
+  outline: 3px solid rgba(30, 64, 175, 0.25);
+}
+.cr-dropzone[data-invalid='true'] {
+  border-color: var(--cr-error);
+  background: var(--cr-error-soft);
+}
+.cr-dropzone-icon {
+  color: var(--cr-primary);
+}
+.cr-dropzone strong {
+  color: var(--cr-heading);
+  font-size: 15px;
+}
+.cr-dropzone span {
+  font-size: 13px;
+  color: var(--cr-body);
+}
+.cr-file-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--cr-border);
+  border-radius: 12px;
+  background: var(--cr-card);
+}
+.cr-file-chip-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--cr-primary-soft);
+  color: var(--cr-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cr-file-chip-name {
+  flex: 1;
+  min-width: 0;
+}
+.cr-file-chip-name strong {
+  display: block;
+  font-size: 14px;
+  color: var(--cr-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cr-file-chip-name span {
+  font-size: 12px;
+  color: var(--cr-muted);
+}
+
+/* Success screen after applying */
+.cr-success {
+  text-align: center;
+  padding: 12px 0 4px;
+}
+.cr-success-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--cr-success-soft);
+  color: var(--cr-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cr-success h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: var(--cr-heading);
+}
+.cr-success p {
+  margin: 0 auto 22px;
+  max-width: 420px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* =========================================================================
+   HR ADMIN PAGE
+   ========================================================================= */
 .cr-admin {
-  background: #f6f7f8;
+  background: var(--cr-bg);
   min-height: 80vh;
-  padding: 120px 16px 60px; /* top space for the fixed site header */
+  padding: calc(var(--cr-header-h) + 40px) 16px 60px;
 }
 .cr-admin-inner {
-  max-width: 1150px;
+  max-width: 1180px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 .cr-admin-top {
   display: flex;
@@ -231,34 +872,34 @@
   margin: 0;
   font-size: 28px;
   font-weight: 700;
-  color: #0f1f3d;
+  color: var(--cr-heading);
 }
 .cr-card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  background: var(--cr-card);
+  border: 1px solid var(--cr-border);
+  border-radius: var(--cr-radius);
   padding: 24px;
 }
 .cr-card-title {
   margin: 0 0 16px;
   font-size: 18px;
   font-weight: 700;
-  color: #0f1f3d;
+  color: var(--cr-heading);
 }
 .cr-login {
-  max-width: 400px;
+  width: 100%;
+  max-width: 420px;
   margin: 0 auto;
 }
-
-/* Tabs: Jobs | Applications */
 .cr-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .cr-tab {
-  border: 1px solid #d0d5dd;
+  border: 1px solid var(--cr-border);
   background: #fff;
-  color: #20252b;
+  color: var(--cr-heading);
   border-radius: 999px;
   padding: 8px 18px;
   font-size: 14px;
@@ -267,12 +908,10 @@
   font-family: inherit;
 }
 .cr-tab[aria-selected='true'] {
-  background: #0f1f3d;
-  border-color: #0f1f3d;
+  background: var(--cr-heading);
+  border-color: var(--cr-heading);
   color: #fff;
 }
-
-/* Tables scroll sideways on small screens instead of breaking the page */
 .cr-table-wrap {
   overflow-x: auto;
 }
@@ -280,27 +919,33 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  color: var(--cr-body);
 }
 .cr-table th,
 .cr-table td {
   text-align: left;
   padding: 12px 10px;
-  border-bottom: 1px solid #eef0f2;
+  border-bottom: 1px solid #f1f5f9;
   vertical-align: top;
 }
 .cr-table th {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #6b7280;
+  color: var(--cr-muted);
   white-space: nowrap;
 }
+.cr-table strong {
+  color: var(--cr-heading);
+}
+.cr-table a,
+.cr-details a {
+  color: var(--cr-primary);
+}
 .cr-muted {
-  color: #6b7280;
+  color: var(--cr-muted);
   font-size: 12px;
 }
-
-/* Small coloured labels: Open / Closed and the 4 statuses */
 .cr-badge {
   display: inline-block;
   padding: 3px 10px;
@@ -311,23 +956,22 @@
 }
 .cr-badge-open,
 .cr-badge-hired {
-  background: #ecfdf3;
-  color: #067647;
+  background: var(--cr-success-soft);
+  color: #15803d;
 }
 .cr-badge-closed,
 .cr-badge-rejected {
-  background: #f2f4f7;
-  color: #475467;
+  background: #f1f5f9;
+  color: #475569;
 }
 .cr-badge-new {
-  background: #eff8ff;
-  color: #175cd3;
+  background: var(--cr-primary-soft);
+  color: var(--cr-primary);
 }
 .cr-badge-shortlisted {
-  background: #fffaeb;
-  color: #b54708;
+  background: var(--cr-accent-soft);
+  color: var(--cr-accent-text);
 }
-
 .cr-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -337,10 +981,83 @@
 }
 .cr-toolbar .cr-select {
   width: auto;
-  min-width: 240px;
+  min-width: 220px;
+}
+.cr-search {
+  flex: 1 1 240px;
+  min-width: 200px;
+}
+/* Summary cards */
+.cr-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .cr-stats { grid-template-columns: repeat(5, 1fr); }
+}
+.cr-stat {
+  background: var(--cr-card);
+  border: 1px solid var(--cr-border);
+  border-radius: var(--cr-radius);
+  padding: 16px 18px;
+  text-align: left;
+  font-family: inherit;
+}
+button.cr-stat {
+  cursor: pointer;
+}
+button.cr-stat:hover {
+  border-color: var(--cr-primary);
+}
+.cr-stat-value {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--cr-heading);
+  line-height: 1.2;
+}
+.cr-stat-label {
+  font-size: 12px;
+  color: var(--cr-body);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.cr-stat-accent {
+  border-left: 4px solid var(--cr-accent);
+}
+/* Status dropdown coloured like its badge */
+.cr-status-select {
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  width: auto;
+  min-width: 130px;
+}
+.cr-status-new { background: var(--cr-primary-soft); color: var(--cr-primary); border-color: #bfdbfe; }
+.cr-status-shortlisted { background: var(--cr-accent-soft); color: var(--cr-accent-text); border-color: #fde68a; }
+.cr-status-rejected { background: #f1f5f9; color: #475569; border-color: var(--cr-border); }
+.cr-status-hired { background: var(--cr-success-soft); color: #15803d; border-color: #bbf7d0; }
+.cr-row-new td:first-child {
+  box-shadow: inset 3px 0 0 var(--cr-primary); /* marks still-New applications */
+}
+/* Optional-details box in the job form */
+.cr-fieldset {
+  border: 1px solid var(--cr-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0;
+}
+.cr-fieldset summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--cr-heading);
+}
+.cr-fieldset[open] summary {
+  margin-bottom: 14px;
 }
 
-/* ---- Resume preview popup ------------------------------------------- */
+/* ---- Resume preview popup (admin) ---- */
 .cr-modal-wide {
   max-width: 1180px;
   padding: 20px 24px 24px;
@@ -357,20 +1074,16 @@
   align-items: center;
   gap: 8px;
 }
-/* The close button sits in the top bar here (not floating in the corner) */
 .cr-modal-close-inline {
   position: static;
 }
-/* Phones: details on top, resume below. Wide screens: side by side. */
 .cr-preview-layout {
   display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
 }
 @media (min-width: 900px) {
-  .cr-preview-layout {
-    grid-template-columns: 300px 1fr;
-  }
+  .cr-preview-layout { grid-template-columns: 300px 1fr; }
 }
 .cr-preview-side {
   display: flex;
@@ -385,21 +1098,18 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #6b7280;
+  color: var(--cr-muted);
   margin-top: 10px;
 }
 .cr-details dd {
   margin: 2px 0 0;
-  color: #20252b;
+  color: var(--cr-heading);
   word-break: break-word;
 }
-.cr-details a {
-  color: #1a5276;
-}
 .cr-preview-frame-wrap {
-  background: #eef0f2;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  background: #eef2f6;
+  border: 1px solid var(--cr-border);
+  border-radius: 10px;
   min-height: 60vh;
   display: flex;
 }
@@ -407,95 +1117,167 @@
   width: 100%;
   height: 75vh;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fff;
 }
 .cr-preview-message {
   margin: auto;
   padding: 24px;
   text-align: center;
-  color: #6b7280;
+  color: var(--cr-body);
   font-size: 14px;
   max-width: 360px;
 }
 
-/* ---- Summary cards at the top of the admin page ----------------------- */
-.cr-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+/* =========================================================================
+   "ALREADY APPLIED" POPUP
+   ========================================================================= */
+.cr-aa-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200; /* above the Apply popup */
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px; /* phones: 16px margin on each side */
+  animation: cr-aa-fade 200ms ease-out;
 }
-@media (min-width: 768px) {
-  .cr-stats {
-    grid-template-columns: repeat(5, 1fr);
-  }
-}
-.cr-stat {
+.cr-aa-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
   background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 16px 18px;
-  text-align: left;
-  font-family: inherit;
+  border-radius: 16px;
+  padding: 32px 24px 22px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  animation: cr-aa-pop 200ms ease-out;
 }
-/* Cards that filter the list when clicked */
-button.cr-stat {
+@keyframes cr-aa-fade {
+  from { opacity: 0; }
+}
+@keyframes cr-aa-pop {
+  from { opacity: 0; transform: scale(0.95); }
+}
+.cr-aa-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--cr-body);
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-button.cr-stat:hover {
-  border-color: #1a5276;
+.cr-aa-close:hover {
+  background: var(--cr-bg);
 }
-.cr-stat-value {
-  display: block;
-  font-size: 26px;
+.cr-aa-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--cr-accent-soft);
+  color: var(--cr-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cr-aa-title {
+  margin: 0 0 8px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 20px;
   font-weight: 700;
-  color: #0f1f3d;
-  line-height: 1.2;
+  color: var(--cr-heading);
 }
-.cr-stat-label {
-  font-size: 12px;
-  color: #6b7280;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.cr-aa-text {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--cr-body);
 }
-.cr-stat-accent {
-  border-left: 4px solid #c8963e;
+.cr-aa-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
-
-/* ---- Search box + filters row ------------------------------------------ */
-.cr-search {
-  flex: 1 1 240px;
-  min-width: 200px;
-}
-.cr-toolbar .cr-search .cr-input {
-  padding: 9px 14px;
-}
-
-/* ---- Status dropdown coloured like its badge ----------------------------- */
-.cr-status-select {
-  padding: 6px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  width: auto;
-  min-width: 130px;
-}
-.cr-status-new { background: #eff8ff; color: #175cd3; border-color: #b2ddff; }
-.cr-status-shortlisted { background: #fffaeb; color: #b54708; border-color: #fedf89; }
-.cr-status-rejected { background: #f2f4f7; color: #475467; border-color: #d0d5dd; }
-.cr-status-hired { background: #ecfdf3; color: #067647; border-color: #abefc6; }
-
-/* Small link-style button (e.g. "View applications") */
-.cr-link-btn {
+.cr-aa-text-btn {
   background: none;
   border: none;
-  padding: 0;
-  color: #1a5276;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
+  padding: 10px;
   font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cr-body);
+  cursor: pointer;
+  border-radius: 8px;
 }
-.cr-row-new td:first-child {
-  box-shadow: inset 3px 0 0 #175cd3; /* blue bar marks still-New applications */
+.cr-aa-text-btn:hover {
+  color: var(--cr-heading);
+  background: var(--cr-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-aa-backdrop,
+  .cr-aa-card {
+    animation: none;
+  }
+}
+
+/* "Open Opportunities" label: same gold as the other labels on the Careers page */
+.cr-jobs-section .cr-section-eyebrow {
+  color: #c8963e;
+}
+
+/* ---- "View Open Positions" button in the Careers hero (on the photo) ---- */
+.cr-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 999px;
+  background: #c8963e; /* the gold used on the Careers page */
+  color: #0f1f3d; /* dark navy text: easy to read on gold */
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(200, 150, 62, 0.45);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cr-hero-cta:hover {
+  background: #d9a84f;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(200, 150, 62, 0.6);
+}
+.cr-hero-cta:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+/* The arrow gently bounces to say "scroll down" */
+.cr-hero-cta-arrow {
+  animation: cr-bounce 1.6s ease-in-out infinite;
+}
+@keyframes cr-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+@media (max-width: 480px) {
+  .cr-hero-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-hero-cta-arrow {
+    animation: none;
+  }
 }

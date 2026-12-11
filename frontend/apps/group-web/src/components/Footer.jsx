@@ -29,7 +29,7 @@ const QUICK_LINKS = [
 const CONTACT_ITEMS = [
   { icon: MapPin, labelKey: "footer.contact.location", valueKey: "footer.contact.locationValue" },
   { icon: Mail, labelKey: "footer.contact.email", value: "info@bipaints.com", href: "mailto:info@bipaints.com" },
-  { icon: Phone, labelKey: "footer.contact.phone", value: "+91 1234 567890", href: "tel:+911234567890" },
+  { icon: Phone, labelKey: "footer.contact.phone", value: "+91 72111 68101", href: "tel:+917211168101" },
 ];
 
 const BOTTOM_LINKS = [

@@ -37,7 +37,14 @@ export interface Job {
   location: string;
   job_type: string;
   experience: string;
-  description: string;
+  description: string; // "About the Role"
+  // Optional details (multi-line fields = one bullet per line)
+  responsibilities?: string | null;
+  requirements?: string | null;
+  good_to_have?: string | null;
+  benefits?: string | null; // "What We Offer"
+  skills?: string | null; // comma-separated, e.g. "Sales, Excel"
+  salary?: string | null;
   is_open: boolean;
   created_at: string; // ISO date text, e.g. "2026-12-11T10:30:00Z"
   created_by?: string | null; // only on the admin page
@@ -50,6 +57,12 @@ export interface NewJob {
   job_type: string;
   experience: string;
   description: string;
+  responsibilities: string;
+  requirements: string;
+  good_to_have: string;
+  benefits: string;
+  skills: string;
+  salary: string;
 }
 
 export interface ApplicationInput {
@@ -244,6 +257,11 @@ export function adminListJobs(token: string): Promise<Job[]> {
 
 export function adminCreateJob(token: string, job: NewJob): Promise<Job> {
   return requestJson<Job>('/api/careers/admin/jobs', 'POST', job, token);
+}
+
+/** Edit a job: only the fields you pass are changed. */
+export function adminUpdateJob(token: string, jobId: number, changes: Partial<NewJob>): Promise<Job> {
+  return requestJson<Job>(`/api/careers/admin/jobs/${jobId}`, 'PATCH', changes, token);
 }
 
 /** isOpen=false closes the job, true reopens it. */

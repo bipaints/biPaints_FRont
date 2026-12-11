@@ -50,7 +50,17 @@ class Job(Base):
     location: Mapped[str] = mapped_column(String(100))
     job_type: Mapped[str] = mapped_column(String(30))
     experience: Mapped[str] = mapped_column(String(50))  # e.g. "0-2 years"
-    description: Mapped[str] = mapped_column(Text)
+    description: Mapped[str] = mapped_column(Text)  # "About the Role"
+
+    # ---- Optional details for the job detail drawer ----------------------
+    # All optional (nullable), so jobs created before these existed still work.
+    # Multi-line text fields: one bullet point per line.
+    responsibilities: Mapped[str | None] = mapped_column(Text, nullable=True)
+    requirements: Mapped[str | None] = mapped_column(Text, nullable=True)
+    good_to_have: Mapped[str | None] = mapped_column(Text, nullable=True)
+    benefits: Mapped[str | None] = mapped_column(Text, nullable=True)  # "What We Offer"
+    skills: Mapped[str | None] = mapped_column(String(300), nullable=True)  # "Excel, Sales, Hindi"
+    salary: Mapped[str | None] = mapped_column(String(100), nullable=True)  # e.g. "₹3–4.5 LPA"
 
     # Open jobs appear on the public Careers page. HR can close/reopen.
     # Jobs are NEVER deleted, so old applications always keep their job.

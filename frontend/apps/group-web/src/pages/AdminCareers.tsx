@@ -29,6 +29,7 @@ import {
   adminListApplications,
   adminListJobs,
   adminSetJobOpen,
+  adminUpdateJob,
   adminSetStatus,
   hrLogin,
   teamAdd,
@@ -37,6 +38,7 @@ import {
 } from '../api/careers';
 import type { AdminSession, Application, ApplicationStatus, Job, NewJob, TeamMember } from '../api/careers';
 import ResumePreviewModal from '../components/ResumePreviewModal';
+import PasswordInput from '../components/ui/PasswordInput';
 import './careers.css';
 
 const SESSION_KEY = 'bi_careers_admin';
@@ -328,14 +330,7 @@ function LoginForm({ onLogin, notice }: { onLogin: (s: AdminSession) => void; no
           <label className="cr-label" htmlFor="cr-login-pass">
             Password
           </label>
-          <input
-            id="cr-login-pass"
-            className="cr-input"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <PasswordInput id="cr-login-pass" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <button type="submit" className="cr-btn cr-btn-primary" disabled={busy}>
           {busy ? 'Logging in… (first try can take up to a minute)' : 'Log in'}
@@ -536,7 +531,38 @@ function ApplicationsTab(props: ApplicationsTabProps) {
 // ===========================================================================
 // JOBS TAB
 // ===========================================================================
-const EMPTY_JOB: NewJob = { title: '', business: '', location: '', job_type: 'Full-time', experience: '', description: '' };
+const EMPTY_JOB: NewJob = {
+  title: '',
+  business: '',
+  location: '',
+  job_type: 'Full-time',
+  experience: '',
+  description: '',
+  responsibilities: '',
+  requirements: '',
+  good_to_have: '',
+  benefits: '',
+  skills: '',
+  salary: '',
+};
+
+/** Fill the form from an existing job (for "Edit"). */
+function jobToForm(job: Job): NewJob {
+  return {
+    title: job.title,
+    business: job.business,
+    location: job.location,
+    job_type: job.job_type,
+    experience: job.experience,
+    description: job.description,
+    responsibilities: job.responsibilities ?? '',
+    requirements: job.requirements ?? '',
+    good_to_have: job.good_to_have ?? '',
+    benefits: job.benefits ?? '',
+    skills: job.skills ?? '',
+    salary: job.salary ?? '',
+  };
+}
 
 interface JobsTabProps {
   session: AdminSession;
@@ -551,6 +577,7 @@ interface JobsTabProps {
 
 function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, onJobChanged, onViewApplications }: JobsTabProps) {
   const [showForm, setShowForm] = useState(false);
+  const [editingJob, setEditingJob] = useState<Job | null>(null); // null = creating a new job
   const [form, setForm] = useState<NewJob>(EMPTY_JOB);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [formMessage, setFormMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -584,7 +611,17 @@ function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, 
     return errors;
   }
 
-  async function handleCreate(e: FormEvent) {
+  /** Open the form empty ("New job") or filled with a job ("Edit"). */
+  function openForm(job: Job | null) {
+    setEditingJob(job);
+    setForm(job ? jobToForm(job) : EMPTY_JOB);
+    setFormErrors({});
+    setFormMessage(null);
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function handleSave(e: FormEvent) {
     e.preventDefault();
     setFormMessage(null);
     const errors = validate();
@@ -593,11 +630,19 @@ function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, 
 
     setSaving(true);
     try {
-      const job = await adminCreateJob(session.token, form);
-      onJobCreated(job);
+      if (editingJob) {
+        // Edit: send the whole form; the server changes only what differs.
+        const job = await adminUpdateJob(session.token, editingJob.id, form);
+        onJobChanged(job);
+        setFormMessage({ ok: true, text: `Job "${job.title}" updated.` });
+      } else {
+        const job = await adminCreateJob(session.token, form);
+        onJobCreated(job);
+        setFormMessage({ ok: true, text: `Job "${job.title}" created. It is now visible on the Careers page.` });
+      }
       setForm(EMPTY_JOB);
+      setEditingJob(null);
       setShowForm(false);
-      setFormMessage({ ok: true, text: `Job "${job.title}" created. It is now visible on the Careers page.` });
     } catch (err) {
       if (err instanceof ApiError) setFormErrors(err.fieldErrors);
       setFormMessage({ ok: false, text: onError(err) });
@@ -623,8 +668,8 @@ function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, 
 
       {showForm ? (
         <section className="cr-card">
-          <h2 className="cr-card-title">Create a job</h2>
-          <form className="cr-form" onSubmit={handleCreate} noValidate>
+          <h2 className="cr-card-title">{editingJob ? `Edit job: ${editingJob.title}` : 'Create a job'}</h2>
+          <form className="cr-form" onSubmit={handleSave} noValidate>
             <div className="cr-row">
               <TextField id="job-title" label="Job title" value={form.title} error={formErrors.title} onChange={(v) => update('title', v)} maxLength={150} />
               <div className="cr-field">
@@ -642,7 +687,7 @@ function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, 
             </div>
 
             <div className="cr-row">
-              <TextField id="job-location" label="Location" value={form.location} error={formErrors.location} onChange={(v) => update('location', v)} maxLength={100} placeholder="e.g. Jodhpur, Rajasthan" />
+              <TextField id="job-location" label="Location" value={form.location} error={formErrors.location} onChange={(v) => update('location', v)} maxLength={100} placeholder="e.g. Surat, Gujarat" />
               <div className="cr-field">
                 <label className="cr-label" htmlFor="job-type">
                   Job type <span className="cr-required">*</span>
@@ -655,11 +700,16 @@ function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, 
               </div>
             </div>
 
-            <TextField id="job-experience" label="Experience" value={form.experience} error={formErrors.experience} onChange={(v) => update('experience', v)} maxLength={50} placeholder="e.g. 0-2 years" />
+            <div className="cr-row">
+              <TextField id="job-experience" label="Experience" value={form.experience} error={formErrors.experience} onChange={(v) => update('experience', v)} maxLength={50} placeholder="e.g. 2–4 years or Freshers" />
+              <TextField id="job-salary" label="Salary" optional value={form.salary} error={formErrors.salary} onChange={(v) => update('salary', v)} maxLength={100} placeholder="e.g. ₹3–4.5 LPA" />
+            </div>
+
+            <TextField id="job-skills" label="Key skills (comma-separated)" optional value={form.skills} error={formErrors.skills} onChange={(v) => update('skills', v)} maxLength={300} placeholder="e.g. Sales, Dealer network, MS Excel, Hindi" />
 
             <div className="cr-field">
               <label className="cr-label" htmlFor="job-description">
-                Description <span className="cr-required">*</span>
+                About the role <span className="cr-required">*</span>
               </label>
               <textarea
                 id="job-description"
@@ -669,16 +719,57 @@ function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, 
                 value={form.description}
                 onChange={(e) => update('description', e.target.value)}
                 aria-invalid={Boolean(formErrors.description)}
-                placeholder="Responsibilities, requirements… (new lines are kept)"
+                placeholder="2–4 lines: what this role is about. The first 2 lines show on the job card."
               />
               {formErrors.description && <span className="cr-error">{formErrors.description}</span>}
             </div>
 
+            {/* Optional sections for the job details drawer. Open by default when editing a job that has them. */}
+            <details className="cr-fieldset" open={Boolean(form.responsibilities || form.requirements || form.good_to_have || form.benefits)}>
+              <summary>More details (optional) — shown as bullet points on the job page</summary>
+              <p className="cr-muted" style={{ marginTop: 0 }}>
+                Write ONE point per line. Empty sections are hidden on the website.
+              </p>
+              <div className="cr-form">
+                {(
+                  [
+                    ['responsibilities', 'Key responsibilities', 'Visit dealers weekly\nTake orders and follow up payments'],
+                    ['requirements', 'Requirements', 'Graduate in any stream\nOwn two-wheeler'],
+                    ['good_to_have', 'Good to have', 'Experience in the paint industry'],
+                    ['benefits', 'What we offer', 'Fixed salary + incentives\nTravel allowance'],
+                  ] as const
+                ).map(([field, label, example]) => (
+                  <div className="cr-field" key={field}>
+                    <label className="cr-label" htmlFor={`job-${field}`}>
+                      {label} <span className="cr-hint">(optional)</span>
+                    </label>
+                    <textarea
+                      id={`job-${field}`}
+                      className="cr-textarea"
+                      maxLength={5000}
+                      value={form[field]}
+                      onChange={(e) => update(field, e.target.value)}
+                      aria-invalid={Boolean(formErrors[field])}
+                      placeholder={example}
+                    />
+                    {formErrors[field] && <span className="cr-error">{formErrors[field]}</span>}
+                  </div>
+                ))}
+              </div>
+            </details>
+
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="submit" className="cr-btn cr-btn-primary" disabled={saving}>
-                {saving ? 'Saving…' : 'Create job'}
+                {saving ? 'Saving…' : editingJob ? 'Save changes' : 'Create job'}
               </button>
-              <button type="button" className="cr-btn cr-btn-outline" onClick={() => setShowForm(false)}>
+              <button
+                type="button"
+                className="cr-btn cr-btn-outline"
+                onClick={() => {
+                  setShowForm(false);
+                  setEditingJob(null);
+                }}
+              >
                 Cancel
               </button>
             </div>
@@ -695,10 +786,7 @@ function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, 
             <button
               type="button"
               className="cr-btn cr-btn-primary"
-              onClick={() => {
-                setShowForm(true);
-                setFormMessage(null);
-              }}
+              onClick={() => openForm(null)}
             >
               <Plus size={16} /> New job
             </button>
@@ -752,9 +840,14 @@ function JobsTab({ session, onError, loading, jobs, applications, onJobCreated, 
                         <span className={`cr-badge ${job.is_open ? 'cr-badge-open' : 'cr-badge-closed'}`}>{job.is_open ? 'Open' : 'Closed'}</span>
                       </td>
                       <td>
-                        <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => toggleOpen(job)}>
-                          {job.is_open ? 'Close' : 'Reopen'}
-                        </button>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => openForm(job)}>
+                            Edit
+                          </button>
+                          <button type="button" className="cr-btn cr-btn-outline cr-btn-small" onClick={() => toggleOpen(job)}>
+                            {job.is_open ? 'Close' : 'Reopen'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -778,11 +871,12 @@ function TextField(props: {
   maxLength: number;
   placeholder?: string;
   type?: string;
+  optional?: boolean; // true = no red "*" and an "(optional)" hint
 }) {
   return (
     <div className="cr-field">
       <label className="cr-label" htmlFor={props.id}>
-        {props.label} <span className="cr-required">*</span>
+        {props.label} {props.optional ? <span className="cr-hint">(optional)</span> : <span className="cr-required">*</span>}
       </label>
       <input
         id={props.id}
@@ -890,7 +984,19 @@ function TeamTab({ session, onError }: { session: AdminSession; onError: (err: u
             <TextField id="tm-name" label="Full name" value={form.full_name} error={formErrors.full_name} onChange={(v) => update('full_name', v)} maxLength={100} />
             <TextField id="tm-email" label="Email (login)" type="email" value={form.email} error={formErrors.email} onChange={(v) => update('email', v)} maxLength={254} />
           </div>
-          <TextField id="tm-pass" label="Temporary password (8+ characters)" type="password" value={form.password} error={formErrors.password} onChange={(v) => update('password', v)} maxLength={200} />
+          <div className="cr-field">
+            <label className="cr-label" htmlFor="tm-pass">
+              Temporary password (8+ characters) <span className="cr-required">*</span>
+            </label>
+            <PasswordInput
+              id="tm-pass"
+              autoComplete="new-password"
+              maxLength={200}
+              value={form.password}
+              error={formErrors.password}
+              onChange={(e) => update('password', e.target.value)}
+            />
+          </div>
           <div>
             <button type="submit" className="cr-btn cr-btn-primary" disabled={saving}>
               {saving ? 'Adding…' : 'Add admin'}

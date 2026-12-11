@@ -87,21 +87,60 @@ class AdminOut(BaseModel):
 # =============================================================================
 # Jobs
 # =============================================================================
-class JobCreate(InputModel):
-    """What HR sends to create a job."""
+class JobDetailsMixin(InputModel):
+    """The OPTIONAL job details, shared by JobCreate and JobUpdate.
+
+    Multi-line fields: HR writes one bullet point per line.
+    """
+
+    responsibilities: str | None = Field(default=None, max_length=5000)
+    requirements: str | None = Field(default=None, max_length=5000)
+    good_to_have: str | None = Field(default=None, max_length=3000)
+    benefits: str | None = Field(default=None, max_length=3000)  # "What We Offer"
+    skills: str | None = Field(default=None, max_length=300)  # comma-separated
+    salary: str | None = Field(default=None, max_length=100)  # e.g. "₹3–4.5 LPA"
+
+    @field_validator("responsibilities", "requirements", "good_to_have", "benefits", "salary")
+    @classmethod
+    def empty_to_none(cls, value: str | None) -> str | None:
+        # An empty box is stored as "not given".
+        return value or None
+
+    @field_validator("skills")
+    @classmethod
+    def clean_skills(cls, value: str | None) -> str | None:
+        # "excel ,  sales,,Hindi " -> "excel, sales, Hindi" (max 10 skills).
+        if not value:
+            return None
+        skills = [part.strip() for part in value.split(",") if part.strip()]
+        return ", ".join(skills[:10]) or None
+
+
+class JobCreate(JobDetailsMixin):
+    """What HR sends to create a job (required fields + the optional details)."""
 
     title: str = Field(min_length=3, max_length=150)
     business: Business
     location: str = Field(min_length=2, max_length=100)
     job_type: JobType
     experience: str = Field(min_length=1, max_length=50)  # e.g. "0-2 years"
-    description: str = Field(min_length=10, max_length=5000)
+    description: str = Field(min_length=10, max_length=5000)  # "About the Role"
 
 
-class JobOpenUpdate(InputModel):
-    """What HR sends to close (false) or reopen (true) a job."""
+class JobUpdate(JobDetailsMixin):
+    """What HR sends to EDIT a job, or to close (is_open=false) / reopen it.
 
-    is_open: bool
+    Every field is optional: only the fields that are sent are changed.
+    Sending just {"is_open": false} works exactly like before.
+    """
+
+    is_open: bool | None = None
+    title: str | None = Field(default=None, min_length=3, max_length=150)
+    business: Business | None = None
+    location: str | None = Field(default=None, min_length=2, max_length=100)
+    job_type: JobType | None = None
+    experience: str | None = Field(default=None, min_length=1, max_length=50)
+    description: str | None = Field(default=None, min_length=10, max_length=5000)
 
 
 class JobOut(BaseModel):
@@ -117,6 +156,12 @@ class JobOut(BaseModel):
     job_type: str
     experience: str
     description: str
+    responsibilities: str | None = None
+    requirements: str | None = None
+    good_to_have: str | None = None
+    benefits: str | None = None
+    skills: str | None = None
+    salary: str | None = None
     is_open: bool
     created_at: datetime
 

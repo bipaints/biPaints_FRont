@@ -9,7 +9,7 @@ HR ONLY (need "Authorization: Bearer <token>"):
     POST  /api/careers/admin/login                   get a token
     GET   /api/careers/admin/jobs                    all jobs (open + closed)
     POST  /api/careers/admin/jobs                    create a job
-    PATCH /api/careers/admin/jobs/{id}               close / reopen a job
+    PATCH /api/careers/admin/jobs/{id}               edit / close / reopen a job
     GET   /api/careers/admin/applications?job_id=    list applications
     GET   /api/careers/admin/applications/{id}/resume   download resume
     PATCH /api/careers/admin/applications/{id}       change status
@@ -44,7 +44,7 @@ from app.careers.schemas import (
     ApplicationStatusUpdate,
     ApplicationSubmitted,
     JobCreate,
-    JobOpenUpdate,
+    JobUpdate,
     JobOut,
     LoginRequest,
     TokenResponse,
@@ -228,10 +228,17 @@ def admin_create_job(payload: JobCreate, db: DB, hr: HR):
 
 
 @router.patch("/admin/jobs/{job_id}", response_model=AdminJobOut)
-def admin_open_close_job(job_id: int, payload: JobOpenUpdate, db: DB, hr: HR):
-    """Close (is_open=false) or reopen (is_open=true). Jobs are never deleted."""
+def admin_update_job(job_id: int, payload: JobUpdate, db: DB, hr: HR):
+    """Edit a job and/or close (is_open=false) / reopen (is_open=true) it.
+
+    Only the fields that were sent are changed. Jobs are never deleted.
+    """
     job = _get_job_or_404(db, job_id)
-    job.is_open = payload.is_open
+    # exclude_unset = only the fields HR actually sent (not the defaults).
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        if value is None and field in ("is_open", "title", "business", "location", "job_type", "experience", "description"):
+            continue  # required fields can never be emptied
+        setattr(job, field, value)
     db.commit()
     return job
 
