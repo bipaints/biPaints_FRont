@@ -68,6 +68,7 @@ export default function KitchenShowcase() {
                 <img
                   src="/kitchen-personalise.jpg"
                   alt={t("home.kitchen.subheading")}
+                  loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               </ScrollRevealImage>

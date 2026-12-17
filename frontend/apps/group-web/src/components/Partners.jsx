@@ -53,7 +53,7 @@ export default function Partners() {
               style={{ width: 160, height: 64 }}
             >
               <ScrollRevealImage>
-                <img src={p.logo} alt={partnerNames[i]} className="absolute inset-0 w-full h-full object-contain" />
+                <img src={p.logo} alt={partnerNames[i]} loading="lazy" className="absolute inset-0 w-full h-full object-contain" />
               </ScrollRevealImage>
             </motion.div>
           ))}

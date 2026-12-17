@@ -19,6 +19,17 @@ const en = {
     siteTitle: "BI Group Of Companies – Engineering Solutions Built To Last",
   },
 
+  // Search-engine text (src/lib/seo.ts). Only facts already on the site.
+  seo: {
+    homeDescription:
+      "BI Group is one of India's leading paints and coatings solutions providers, combining quality with innovation and trust across multiple sectors.",
+    achievementsDescription:
+      "Milestones of trust: BI Group's achievements, key numbers and the leadership team behind our growth.",
+    // Homepage H1 = this prefix + the animated slide title. The prefix is
+    // read by search engines and screen readers, not shown on screen.
+    homeH1Prefix: "BI Group – paints, coatings and engineering solutions across India:",
+  },
+
   common: {
     readMore: "Read More",
     learnMore: "Learn more",
@@ -129,7 +140,8 @@ const en = {
     contactHeading: "Get In Touch",
     contact: {
       location: "Location",
-      locationValue: "Surat, Gujarat, India",
+      // Office address as on bipaints.com (contact-us page)
+      locationValue: "332-336, Fourth Floor, High Field Ascot, VIP Road, Vesu, Surat, Gujarat 395007, India",
       email: "Email",
       phone: "Phone",
     },
@@ -645,7 +657,7 @@ const en = {
       title: "Our Leadership",
       leaders: [
         {
-          name: "B.I. Sharma",
+          name: "Bhikam Jain",
           role: "Founder & Chairman",
           bio: "A visionary entrepreneur leading BI Group's diverse expansion from a single coatings startup to a national industrial conglomerate.",
         },

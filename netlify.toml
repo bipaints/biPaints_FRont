@@ -16,6 +16,17 @@
   #   VITE_API_URL = https://api.bipaints.com            (after AWS move)
   # Vite reads it at BUILD time, so redeploy after changing it.
 
+# Old Netlify address -> final domain (permanent 301, keeps the path).
+# Turn ON (remove the "#") only AFTER https://bigroups.in works with HTTPS.
+# Must stay ABOVE the SPA fallback below: Netlify uses the first rule that matches.
+# (www.bigroups.in -> bigroups.in is done by Netlify automatically once
+#  bigroups.in is the "primary domain" in Domain management.)
+# [[redirects]]
+#   from = "https://bigroups.netlify.app/*"
+#   to = "https://bigroups.in/:splat"
+#   status = 301
+#   force = true
+
 # The app does its own routing (/about, /what-we-do, ...). Send every
 # unknown path to index.html so deep links and page refreshes don't 404.
 [[redirects]]

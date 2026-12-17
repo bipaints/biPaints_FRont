@@ -204,11 +204,12 @@ function SectionHead({ eyebrow, title }) {
 // ─────────────────────────────────────────────────────────
 // SECTION 2 — OUR LEADERSHIP
 // White bg | 3-col card grid | photo (4:3) + role badge + name + bio
-// Images: /about-leader-0.jpg, /about-leader-1.jpg, /about-leader-2.jpg
+// Images: /about-chairman.jpg, /about-leader-1.jpg, /about-leader-2.jpg
 // ─────────────────────────────────────────────────────────
 const LEADERS = [
   {
-    img:  '/about-leader-0.jpg',
+    // Bhikam Jain: same photo as the Chairman's message on the About page
+    img:  '/about-chairman.jpg',
   },
   {
     img:  '/about-leader-1.jpg',
@@ -254,6 +255,7 @@ function Leadership() {
                 <img
                   src={ldr.img}
                   alt={ldr.name}
+                  loading="lazy"
                   className="w-full h-full object-cover object-top"
                   style={{ transition: 'transform 0.5s ease' }}
                 />

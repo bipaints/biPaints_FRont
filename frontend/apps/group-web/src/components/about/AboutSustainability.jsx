@@ -20,6 +20,7 @@ function AboutSustainability() {
           <img
             src="/about-eco-factory.jpg"
             alt={t('about.sustainability.imageAlt')}
+            loading="lazy"
             className="w-full h-full object-cover"
           />
         </div>

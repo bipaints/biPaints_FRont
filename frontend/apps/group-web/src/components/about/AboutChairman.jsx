@@ -40,6 +40,7 @@ function AboutChairman() {
           <img
             src="/about-chairman.jpg"
             alt={t('about.chairman.imageAlt')}
+            loading="lazy"
             className="w-full h-full object-cover object-top"
           />
         </div>

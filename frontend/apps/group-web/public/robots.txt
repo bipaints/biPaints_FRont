@@ -1,0 +1,9 @@
+# robots.txt for https://bigroups.in
+User-agent: *
+Allow: /
+
+# /admin/careers (HR admin + login) is NOT blocked here on purpose: the page
+# itself says "noindex". If it were blocked, Google could not read that tag
+# and could still list the bare URL (the header links to it).
+
+Sitemap: https://bigroups.in/sitemap.xml

@@ -46,6 +46,7 @@ export default function NewsInsights() {
                   <img
                     src={item.image}
                     alt={item.title}
+                    loading="lazy"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 </ScrollRevealImage>

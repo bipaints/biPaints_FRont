@@ -217,6 +217,7 @@ function CorePillars() {
                 <img
                   src={pillar.img}
                   alt={pillar.alt}
+                  loading="lazy"
                   className="w-full h-full object-cover"
                   style={{ transition: 'transform 0.5s ease' }}
                 />
@@ -307,6 +308,7 @@ function LongTermVision() {
           <img
             src="/sustainability-commitment.jpg"
             alt={t('sustainability.vision.imageAlt')}
+            loading="lazy"
             className="w-full h-full object-cover"
           />
         </div>
@@ -444,6 +446,7 @@ function ZedCertification() {
           <img
             src="/sustainability-zed-certificate.png"
             alt={t('sustainability.zed.imageAlt')}
+            loading="lazy"
             className="w-full h-auto object-contain"
             style={{ maxHeight: 320 }}
           />

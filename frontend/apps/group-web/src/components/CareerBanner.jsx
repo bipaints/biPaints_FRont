@@ -25,6 +25,7 @@ export default function CareerBanner() {
       <img
         src="/career-banner-2.jpg"
         alt={t("home.career.imageAlt")}
+        loading="lazy"
         className="absolute inset-0 w-full h-full object-cover object-center"
       />
 
@@ -91,7 +92,7 @@ export default function CareerBanner() {
 
       {/* jacket-logo watermark, bottom-right */}
       {/* <div className="absolute hidden sm:block pointer-events-none" style={{ bottom: 143, right: 391, width: 160, mixBlendMode: "multiply", opacity: 0.85 }}>
-        <img src="/bi-paints-logo.svg" alt="" aria-hidden="true" style={{ width: "100%", height: "auto" }} />
+        <img src="/bi-paints-logo.svg" alt="" aria-hidden="true" loading="lazy" style={{ width: "100%", height: "auto" }} />
       </div> */}
     </section>
   );

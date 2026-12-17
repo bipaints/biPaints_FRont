@@ -32,9 +32,10 @@ const Hero = () => {
 
       {/* Hero Content */}
       <div className="relative flex flex-col items-center justify-center text-center mx-auto px-6 py-24 sm:py-28 max-w-[680px] min-h-[560px] gap-7">
-        <h2 className="font-bold text-4xl sm:text-[40px] leading-[1.1] m-0 text-[#F4F4F6]">
+        {/* The page's only H1 (h1 and h2 share the same base CSS, so it looks the same) */}
+        <h1 className="font-bold text-4xl sm:text-[40px] leading-[1.1] m-0 text-[#F4F4F6]">
           {t("whatWeDo.hero.title")}
-        </h2>
+        </h1>
         <p className="font-normal text-base leading-[1.6] text-white/85">
           {t("whatWeDo.hero.description")}
         </p>
@@ -118,6 +119,7 @@ const BusinessCategories = () => {
                 <img
                   src={item.image}
                   alt={item.title}
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
               </div>
@@ -222,6 +224,7 @@ const OurSolutions = () => {
                 <img
                   src={item.image}
                   alt={item.title}
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
               </div>
@@ -456,6 +459,7 @@ const OurPeople = () => {
           <img
             src="/wwd2-workplace.jpg"
             alt={t("whatWeDo.people.imageAlt")}
+            loading="lazy"
             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         </div>
@@ -503,6 +507,7 @@ const OurPresence = () => {
             <img
               src="/wwd-india-map.jpg"
               alt={t("whatWeDo.presence.imageAlt")}
+              loading="lazy"
               className="w-full h-full object-contain"
             />
           </div>
@@ -557,6 +562,7 @@ const FinalCTA = () => {
         <img
           src="/wwd2-final-cta.jpg"
           alt={t("whatWeDo.finalCta.imageAlt")}
+          loading="lazy"
           className="w-full h-full object-cover"
         />
       </div>

@@ -19,6 +19,7 @@ function AboutJourney() {
             <img
               src="/about-journey-building.jpg"
               alt={t('about.journey.imageAlt')}
+              loading="lazy"
               className="w-full h-full object-cover"
             />
           </div>

@@ -7,15 +7,15 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import { BUSINESS_ROUTES } from "../data/businessData";
 
 const ABOUT_LINKS = [
-  { label: "Overview", href: "/" },
+  { label: "Overview", href: "/about" }, // same as "Overview" in the desktop mega menu
   { label: "What We Do", href: "/what-we-do" },
   { label: "Where We Are", href: "/where-we-are" },
   { label: "Group Profile", href: "/about" },
   { label: "Vision & Values", href: "/about" },
-  { label: "History", href: "/about" },
+  { label: "History", href: "/about#journey" }, // "Our Journey" section
   { label: "Achievements", href: "/about/achievements" },
   { label: "Awards", href: "/about" },
-  { label: "Leadership", href: "/about" },
+  { label: "Leadership", href: "/about/achievements" }, // "Our Leadership" section is there
   { label: "Spotlight", href: "/about" },
   { label: "CSR", href: "/about" },
 ];
@@ -359,6 +359,7 @@ export default function Header({ currentRoute = "/" }) {
                       <img
                         src={ABOUT_MEGA_MENU.feature.image}
                         alt={t("nav.aboutMega.featureTitle")}
+                        loading="lazy"
                         className="object-cover w-full h-full"
                       />
                     </div>
@@ -393,6 +394,7 @@ export default function Header({ currentRoute = "/" }) {
                       <img
                         src={ABOUT_MEGA_MENU.banner.image}
                         alt={t("nav.aboutMega.bannerImageAlt")}
+                        loading="lazy"
                         className="object-cover w-full h-full"
                       />
                     </div>

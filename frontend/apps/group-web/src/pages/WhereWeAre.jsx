@@ -270,6 +270,7 @@ const GlobalFootprint = () => {
             <img
               src="/global-footprint-map.png"
               alt={t("whereWeAre.footprint.mapAlt")}
+              loading="lazy"
               className="w-full h-full object-cover"
             />
 
@@ -483,6 +484,7 @@ const IndiaPresence = () => {
             <img
               src="/wwd-india-map.jpg"
               alt={t("whereWeAre.india.mapAlt")}
+              loading="lazy"
               className="w-full h-full object-contain p-6"
             />
 
@@ -710,6 +712,7 @@ const Manufacturing = () => {
           <img
             src="/about-warehouse.png"
             alt={t("whereWeAre.manufacturing.imageAlt")}
+            loading="lazy"
             className="w-full h-full object-cover"
           />
         </div>
@@ -813,6 +816,7 @@ const FinalCta = () => {
         <img
           src="/wwd2-final-cta.jpg"
           alt={t("whereWeAre.finalCta.imageAlt")}
+          loading="lazy"
           className="w-full h-full object-cover"
         />
       </div>

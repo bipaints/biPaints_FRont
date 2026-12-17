@@ -133,7 +133,13 @@ export default function Hero() {
                     fontWeight: 700,
                   }}
                 >
-                  <TypingReveal text={slide.title} split="letter" charDelay={0.018} charDuration={0.4} baseDelay={0.35} />
+                  {/* SEO: the H1 reads as normal text ("BI Group – paints, ...: Transforming
+                      Spaces with Color") for Google and screen readers. The animated
+                      letters below are the same title, shown on screen only. */}
+                  <span className="sr-only">{`${t("seo.homeH1Prefix")} ${slide.title}`}</span>
+                  <span aria-hidden="true">
+                    <TypingReveal text={slide.title} split="letter" charDelay={0.018} charDuration={0.4} baseDelay={0.35} />
+                  </span>
                 </motion.h1>
                 <motion.p
                   variants={passThroughVariants}

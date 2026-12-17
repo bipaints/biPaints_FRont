@@ -20,6 +20,7 @@ export default function SustainabilityBanner() {
       <img
         src="/sustainability-banner-2.jpg"
         alt={t("home.sustainability.imageAlt")}
+        loading="lazy"
         className="absolute inset-0 w-full h-full object-cover"
       />
       <div

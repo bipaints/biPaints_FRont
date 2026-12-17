@@ -9,21 +9,25 @@ import ContactForm from "./ContactForm";
 
 const BUSINESS_LINKS = [
   { label: "Paints & Coatings", href: "/products/paints" },
-  { label: "Modular Interiors", href: "/products" },
-  { label: "Engineering Services", href: "/products" },
+  { label: "Modular Interiors", href: "/products/modular" },
+  { label: "Engineering Services", href: "/products/engineering" },
   { label: "Industrial Solutions", href: "/products" },
-  { label: "End to End Solutions", href: "/solutions" },
+  // There is no /solutions page; the solutions are described on What We Do
+  { label: "End to End Solutions", href: "/what-we-do" },
 ];
 
 const QUICK_LINKS = [
   { label: "About Us", href: "/about" },
-  { label: "Leadership", href: "/about" },
+  // "Our Leadership" section is on the Achievements page
+  { label: "Leadership", href: "/about/achievements" },
   { label: "Sustainability", href: "/sustainability" },
   { label: "BI Foundation", href: "/bi-foundation" },
   { label: "Careers", href: "/careers" },
   { label: "News & Insights", href: "/newsroom" },
-  { label: "Partners", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
+  // "Trusted Partners" section on the home page
+  { label: "Partners", href: "#partners" },
+  // The contact form is in this footer (id="contact") on every page: scroll, no reload
+  { label: "Contact Us", href: "#contact" },
 ];
 
 const CONTACT_ITEMS = [
@@ -32,6 +36,8 @@ const CONTACT_ITEMS = [
   { icon: Phone, labelKey: "footer.contact.phone", value: "+91 72111 68101", href: "tel:+917211168101" },
 ];
 
+// TODO: these 4 pages do not exist yet (the URLs show the home page). Write
+// the policy texts, add the pages, then add them to public/sitemap.xml.
 const BOTTOM_LINKS = [
   { label: "Accessibility Statement", href: "/accessibility", accent: false },
   { label: "Cookie Policy", href: "/cookie-policy", accent: false },
@@ -57,10 +63,12 @@ const SvgLinkedin = () => (
   </svg>
 );
 
+// Profile URLs taken from bipaints.com (also listed as "sameAs" in index.html).
+// TODO: Instagram has no real profile URL yet (it is "#" on bipaints.com too).
 const SOCIALS = [
-  { icon: SvgFacebook, href: "#", label: "Facebook" },
+  { icon: SvgFacebook, href: "https://www.facebook.com/people/Bipaints/100095236702714/", label: "Facebook" },
   { icon: SvgInstagram, href: "#", label: "Instagram" },
-  { icon: SvgLinkedin, href: "#", label: "LinkedIn" },
+  { icon: SvgLinkedin, href: "https://www.linkedin.com/company/97919930/", label: "LinkedIn" },
 ];
 
 export default function Footer() {
@@ -114,6 +122,7 @@ export default function Footer() {
                   <a
                     key={label}
                     href={href}
+                    {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     aria-label={t(`footer.social.${label.toLowerCase()}`)}
                     className="flex items-center justify-center text-white hover:bg-brand cursor-pointer"
                     style={{ width: 36, height: 36, borderRadius: 18, background: "#0f1f3d", transition: "background-color 0.2s ease-in-out" }}

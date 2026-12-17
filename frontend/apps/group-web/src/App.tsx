@@ -26,7 +26,8 @@ import Careers from './pages/Careers';
 import AdminCareers from './pages/AdminCareers';
 import BusinessPage from './components/BusinessPage';
 import { BUSINESS_PAGES } from './data/businessData';
-import { useLanguage } from './context/LanguageContext';
+import Seo from './components/Seo';
+import { getRouteSeo } from './lib/seo';
 
 // One route per business (/products/modular, /products/electronics, ...),
 // generated from src/data/businessData.ts. Paints keeps its own page below.
@@ -89,7 +90,6 @@ function App() {
   };
 
   const [currentRoute, setCurrentRoute] = useState<string>(getInitialRoute);
-  const { t } = useLanguage();
 
   useEffect(() => {
     // Sync route on popstate (browser back/forward button clicks)
@@ -268,16 +268,10 @@ function App() {
   const isAchievementsPage = currentRoute === '/about/achievements';
   const isSustainabilityPage = currentRoute === '/sustainability';
   const RoutePage = PAGE_ROUTES[currentRoute];
-  const isHomePage =
-    !RoutePage && !isAboutPage && !isWhatWeDoPage && !isWhereWeArePage && !isAchievementsPage && !isSustainabilityPage;
-
-  // Homepage document title follows the selected language (other pages set their own)
-  useEffect(() => {
-    if (isHomePage) document.title = t('meta.siteTitle');
-  }, [isHomePage, t]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0f1f3d]">
+
       {/* 1. Fixed Top Navigation Bar */}
       <Header currentRoute={currentRoute} />
 
@@ -340,6 +334,10 @@ function App() {
 
       {/* Hidden Google Translate widget (driven by <LanguageSwitcher />). Keep exactly one. */}
       <div id="google_translate_element" className="notranslate" translate="no" aria-hidden="true" />
+
+      {/* <head> tags for the current page: title, description, canonical, Open Graph
+          (src/lib/seo.ts). Rendered last so it runs after the pages' own title effects. */}
+      <Seo {...getRouteSeo(currentRoute)} />
     </div>
   );
 }
