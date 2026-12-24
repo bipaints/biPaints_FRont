@@ -18,13 +18,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Eye, Plus, RefreshCw, Search } from 'lucide-react';
+import { Eye, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import {
   APPLICATION_STATUSES,
   ApiError,
   BUSINESSES,
   JOB_TYPES,
   adminCreateJob,
+  adminDeleteApplication,
   adminDownloadResume,
   adminListApplications,
   adminListJobs,
@@ -38,6 +39,7 @@ import {
 } from '../api/careers';
 import type { AdminSession, Application, ApplicationStatus, Job, NewJob, TeamMember } from '../api/careers';
 import ResumePreviewModal from '../components/ResumePreviewModal';
+import DeleteApplicationModal from '../components/careers/DeleteApplicationModal';
 import StorageMeter from '../components/careers/StorageMeter';
 import PasswordInput from '../components/ui/PasswordInput';
 import './careers.css';
@@ -192,6 +194,11 @@ function Dashboard({ session, onError, onLogout }: { session: AdminSession; onEr
 
   /** Put one changed application/job back into the lists. */
   const replaceApplication = (updated: Application) => setApplications((old) => old.map((a) => (a.id === updated.id ? updated : a)));
+  /** Remove a deleted application from the list (counts, jobs tab and storage meter follow). */
+  const removeApplication = (id: number) => {
+    setApplications((old) => old.filter((a) => a.id !== id));
+    setStorageKey((k) => k + 1);
+  };
   const replaceJob = (updated: Job) => setJobs((old) => old.map((j) => (j.id === updated.id ? updated : j)));
 
   return (
@@ -278,6 +285,7 @@ function Dashboard({ session, onError, onLogout }: { session: AdminSession; onEr
           statusFilter={statusFilter}
           setStatusFilter={setStatusFilter}
           onApplicationChanged={replaceApplication}
+          onApplicationDeleted={removeApplication}
         />
       )}
       {tab === 'jobs' && (
@@ -370,10 +378,11 @@ interface ApplicationsTabProps {
   statusFilter: string;
   setStatusFilter: (value: string) => void;
   onApplicationChanged: (application: Application) => void;
+  onApplicationDeleted: (id: number) => void;
 }
 
 function ApplicationsTab(props: ApplicationsTabProps) {
-  const { session, onError, loading, jobs, applications, jobFilter, setJobFilter, statusFilter, setStatusFilter, onApplicationChanged } = props;
+  const { session, onError, loading, jobs, applications, jobFilter, setJobFilter, statusFilter, setStatusFilter, onApplicationChanged, onApplicationDeleted } = props;
   const [search, setSearch] = useState('');
   const [previewIndex, setPreviewIndex] = useState<number | null>(null); // popup open = a number
 
@@ -393,6 +402,28 @@ function ApplicationsTab(props: ApplicationsTabProps) {
       onApplicationChanged(await adminSetStatus(session.token, application.id, status));
     } catch (err) {
       window.alert(onError(err));
+    }
+  }
+
+  // Delete: the popup asks first; the row disappears only after the server says OK.
+  const [toDelete, setToDelete] = useState<Application | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteMessage, setDeleteMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function confirmDelete() {
+    if (!toDelete || deleting) return;
+    const target = toDelete;
+    setDeleting(true);
+    try {
+      await adminDeleteApplication(session.token, target.id);
+      onApplicationDeleted(target.id);
+      setDeleteMessage({ ok: true, text: `${target.full_name}'s application was deleted.` });
+    } catch (err) {
+      // Keep the row; a 404 means it is already gone, so the list is stale
+      setDeleteMessage({ ok: false, text: onError(err) });
+    } finally {
+      setDeleting(false);
+      setToDelete(null);
     }
   }
 
@@ -459,6 +490,12 @@ function ApplicationsTab(props: ApplicationsTabProps) {
         )}
       </div>
 
+      {deleteMessage && (
+        <div className={`cr-alert ${deleteMessage.ok ? 'cr-alert-success' : 'cr-alert-error'}`} role="status" style={{ marginBottom: 12 }}>
+          {deleteMessage.text}
+        </div>
+      )}
+
       {loading && <p className="cr-muted">Loading…</p>}
       {!loading && visible.length === 0 && (
         <p className="cr-muted">{applications.length === 0 ? 'No applications yet.' : 'No applications match these filters.'}</p>
@@ -474,6 +511,9 @@ function ApplicationsTab(props: ApplicationsTabProps) {
                 <th>Position</th>
                 <th>Resume</th>
                 <th>Status</th>
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -529,11 +569,35 @@ function ApplicationsTab(props: ApplicationsTabProps) {
                     </select>
                     {a.status_updated_by && <div className="cr-muted">by {a.status_updated_by}</div>}
                   </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="cr-btn cr-btn-outline cr-btn-small"
+                      title="Delete application"
+                      aria-label={`Delete application of ${a.full_name}`}
+                      disabled={deleting && toDelete?.id === a.id}
+                      onClick={() => {
+                        setDeleteMessage(null);
+                        setToDelete(a);
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {toDelete && (
+        <DeleteApplicationModal
+          candidateName={toDelete.full_name}
+          busy={deleting}
+          onCancel={() => setToDelete(null)}
+          onConfirm={confirmDelete}
+        />
       )}
 
       {/* Resume preview popup ("View") */}

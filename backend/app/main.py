@@ -55,7 +55,7 @@ app.add_middleware(
     allow_credentials=False,
     # PATCH + Authorization are used by the Careers HR admin page
     # (close/reopen jobs, change status, send the login token).
-    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
 

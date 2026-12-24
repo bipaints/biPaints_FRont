@@ -13,6 +13,7 @@ HR ONLY (need "Authorization: Bearer <token>"):
     GET   /api/careers/admin/applications?job_id=    list applications
     GET   /api/careers/admin/applications/{id}/resume   download resume
     PATCH /api/careers/admin/applications/{id}       change status
+    DELETE /api/careers/admin/applications/{id}      delete an application + its resume
     GET   /api/careers/admin/storage                 storage meter numbers
 
 MAIN ADMIN ONLY (the HR_USERNAME from .env):
@@ -296,6 +297,23 @@ def admin_change_status(application_id: int, payload: ApplicationStatusUpdate, d
     application.status_updated_at = utc_now()
     db.commit()
     return _to_application_out(application)
+
+
+@router.delete("/admin/applications/{application_id}", status_code=204)
+def admin_delete_application(application_id: int, db: DB, hr: HR):
+    """Permanently delete one application.
+
+    The resume file is stored INSIDE the application row (resume_data), so
+    deleting the row removes the file too: nothing is left behind.
+    Not logged in / expired token -> 401 (from require_hr). Unknown id -> 404.
+    """
+    application = db.get(Application, application_id)
+    if application is None:
+        raise HTTPException(status_code=404, detail="Application not found.")
+    db.delete(application)
+    db.commit()
+    logger.info("Application %s deleted by %s", application_id, hr.email)
+    return Response(status_code=204)
 
 
 # =============================================================================

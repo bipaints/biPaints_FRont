@@ -297,6 +297,11 @@ export function adminSetStatus(token: string, applicationId: number, status: App
   return requestJson<Application>(`/api/careers/admin/applications/${applicationId}`, 'PATCH', { status }, token);
 }
 
+/** Permanently delete one application (and its resume). The server answers 204 with no body. */
+export async function adminDeleteApplication(token: string, applicationId: number): Promise<void> {
+  await request(`/api/careers/admin/applications/${applicationId}`, { method: 'DELETE' }, token);
+}
+
 /**
  * Fetch a resume file (for the preview popup or for download).
  * A normal <a href> link cannot send the token header, so we fetch it ourselves.
