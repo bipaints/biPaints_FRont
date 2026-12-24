@@ -92,8 +92,8 @@ function AboutCompany() {
   ];
 
   return (
-    <section id="who-we-are" className="bg-white py-6 sm:py-7 lg:py-8 scroll-mt-14">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col gap-6 sm:gap-8">
+    <section id="who-we-are" className="bg-white ui-section scroll-mt-14">
+      <div className="ui-container flex flex-col gap-6 sm:gap-8">
         
         {/* Top Row: Narrative Story & Overlapping Layered Image Collage */}
         <div className="flex flex-col lg:flex-row items-center lg:items-start gap-8 lg:gap-14">
@@ -114,12 +114,12 @@ function AboutCompany() {
             </p>
 
             {/* Paragraph 1 */}
-            <p className="text-sm leading-relaxed text-[#4b5563]">
+            <p className="ui-body text-[#4b5563]">
               {t('about.company.paragraph1')}
             </p>
 
             {/* Paragraph 2 */}
-            <p className="text-sm leading-relaxed text-[#4b5563]">
+            <p className="ui-body text-[#4b5563]">
               {t('about.company.paragraph2')}
             </p>
           </div>
@@ -228,7 +228,7 @@ function AboutCompany() {
                   <span className="font-inter uppercase font-bold text-[15px] text-[#d97706]">
                     {stat.label}
                   </span>
-                  <p className="text-[15px] leading-[1.6] text-[#4b5563] m-0">
+                  <p className="ui-body text-[#4b5563] m-0">
                     {stat.description}
                   </p>
                 </div>

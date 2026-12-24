@@ -146,7 +146,7 @@ function Eyebrow({ children, color = GOLD, className = '' }) {
   return (
     <p
       className={`font-inter uppercase m-0 ${className}`}
-      style={{ fontWeight: 700, fontSize: 13, letterSpacing: '2px', color }}
+      style={{ fontWeight: 700, fontSize: 'var(--fs-eyebrow)', letterSpacing: '2px', color }}
     >
       {children}
     </p>
@@ -163,7 +163,7 @@ function GoldButton({ children, icon: Icon = ArrowRight, ...linkProps }) {
       <a
         {...linkProps}
         className="inline-flex items-center"
-        style={{ gap: 10, background: GOLD, padding: '14px 32px', borderRadius: 24 }}
+        style={{ gap: 10, background: GOLD, padding: 'var(--btn-pad)', borderRadius: 24 }}
       >
         <span className="font-inter" style={{ fontWeight: 700, fontSize: 14, letterSpacing: '1px', color: '#ffffff' }}>
           {children}
@@ -187,7 +187,7 @@ function OutlineButton({ children, light = false, ...linkProps }) {
         className="inline-flex items-center rounded-full"
         style={{
           gap: 10,
-          padding: '13px 28px',
+          padding: 'var(--btn-pad)',
           border: `1.5px solid ${light ? 'rgba(255,255,255,0.7)' : '#1b1b2f'}`,
         }}
       >
@@ -204,8 +204,7 @@ function BusinessesHero({ businesses }) {
   const { t } = useLanguage();
   return (
     <section
-      className="relative w-full overflow-hidden flex flex-col"
-      style={{ paddingTop: 'var(--header-height)', minHeight: '60vh' }} // compact: about 60% of the screen
+      className="relative w-full overflow-hidden flex flex-col ui-hero"
     >
       <motion.div
         initial={{ scale: 1.08 }}
@@ -274,7 +273,7 @@ function BusinessesHero({ businesses }) {
         <motion.p
           variants={fadeUp}
           className="m-0"
-          style={{ fontSize: 16, lineHeight: 1.6, color: 'rgba(255,255,255,0.88)', maxWidth: 640 }}
+          style={{ fontSize: 'var(--fs-body)', lineHeight: 'var(--lh-body)', color: 'rgba(255,255,255,0.88)', maxWidth: 640 }}
         >
           {t('businesses.hero.description')}
         </motion.p>
@@ -333,7 +332,7 @@ function BusinessesHero({ businesses }) {
 function BusinessesIntro({ businesses }) {
   const { t } = useLanguage();
   return (
-    <section className="bg-white" style={{ paddingTop: 96, paddingBottom: 72 }}>
+    <section className="bg-white" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <motion.div
         initial="hidden"
         whileInView="visible"
@@ -355,7 +354,7 @@ function BusinessesIntro({ businesses }) {
         </motion.div>
 
         <motion.div variants={fadeUp} className="lg:col-span-6 flex flex-col" style={{ gap: 28 }}>
-          <p className="m-0" style={{ fontSize: 17, lineHeight: 1.8, color: BODY }}>
+          <p className="m-0" style={{ fontSize: 'var(--fs-body)', lineHeight: 'var(--lh-body)', color: BODY }}>
             {t('businesses.intro.description')}
           </p>
           <ul className="flex flex-wrap m-0 p-0 list-none" style={{ gap: 10 }}>
@@ -476,7 +475,7 @@ function BusinessShowcase({ businesses }) {
   return (
     <section
       id="business-verticals"
-      style={{ background: '#f9fafb', borderTop: BORDER, borderBottom: BORDER, paddingTop: 88, paddingBottom: 96 }}
+      style={{ background: '#f9fafb', borderTop: BORDER, borderBottom: BORDER, paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}
     >
       <motion.div
         initial="hidden"
@@ -575,7 +574,7 @@ function FeaturedRow({ business, reverse }) {
         <h3 className="m-0 text-[28px] sm:text-[34px]" style={{ fontWeight: 700, lineHeight: 1.2, color: INK }}>
           {business.name}
         </h3>
-        <p className="m-0" style={{ fontSize: 16, lineHeight: 1.8, color: BODY, maxWidth: 520 }}>
+        <p className="m-0" style={{ fontSize: 'var(--fs-body)', lineHeight: 'var(--lh-body)', color: BODY, maxWidth: 520 }}>
           {business.description}
         </p>
         <div style={{ marginTop: 8 }}>
@@ -588,7 +587,7 @@ function FeaturedRow({ business, reverse }) {
             <span
               className="inline-flex items-center font-inter"
               style={{
-                padding: '13px 28px',
+                padding: 'var(--btn-pad)',
                 borderRadius: 24,
                 border: '1.5px dashed rgba(200,150,62,0.6)',
                 fontWeight: 600,
@@ -609,7 +608,7 @@ function FeaturedRow({ business, reverse }) {
 function FeaturedBusinesses({ businesses }) {
   const { t } = useLanguage();
   return (
-    <section className="bg-white overflow-hidden" style={{ paddingTop: 96, paddingBottom: 112 }}>
+    <section className="bg-white overflow-hidden" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <div className={GUTTER}>
         <motion.div
           initial="hidden"
@@ -648,7 +647,7 @@ function FeaturedBusinesses({ businesses }) {
 function GroupVision({ businesses }) {
   const { t } = useLanguage();
   return (
-    <section className="relative overflow-hidden" style={{ paddingTop: 120, paddingBottom: 120 }}>
+    <section className="relative overflow-hidden" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <motion.div
         initial={{ scale: 1.1 }}
         whileInView={{ scale: 1 }}
@@ -737,7 +736,7 @@ function GroupVision({ businesses }) {
 function BusinessesClosingCta() {
   const { t } = useLanguage();
   return (
-    <section className="relative overflow-hidden" style={{ paddingTop: 112, paddingBottom: 112 }}>
+    <section className="relative overflow-hidden" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <motion.div
         initial={{ scale: 1.1 }}
         whileInView={{ scale: 1 }}

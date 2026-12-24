@@ -24,7 +24,6 @@ const BORDER = '1px solid rgba(13,25,48,0.1)';
 
 // Business pages use a shorter hero: at most half the screen height (and never
 // taller than the default 420px). Other pages keep the default 420px.
-const COMPACT_HERO_HEIGHT = 'clamp(300px, 50vh, 420px)';
 
 export default function UnderDevelopment({ pageTitle, eyebrow, title, description, image, sections = [], compactHero = false }) {
   const { t } = useLanguage();
@@ -38,7 +37,7 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
       {/* Hero */}
       <section
         className="relative w-full overflow-hidden flex flex-col justify-center"
-        style={{ paddingTop: 'var(--header-height)', minHeight: compactHero ? COMPACT_HERO_HEIGHT : 420, background: INK }}
+        style={{ paddingTop: 'var(--header-height)', minHeight: 'calc(var(--hero-h) + var(--header-height))', background: INK }}
       >
         {image && (
           <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover" />
@@ -56,7 +55,7 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
         >
           <p
             className="font-inter uppercase"
-            style={{ fontWeight: 700, fontSize: 14, letterSpacing: '3px', color: GOLD }}
+            style={{ fontWeight: 700, fontSize: 'var(--fs-eyebrow)', letterSpacing: '3px', color: GOLD }}
           >
             {eyebrow || t('common.biGroup')}
           </p>
@@ -66,7 +65,7 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
           >
             {title}
           </h1>
-          <p style={{ fontSize: 16, lineHeight: 1.6, color: 'rgba(255,255,255,0.8)', maxWidth: 620 }}>
+          <p style={{ fontSize: 'var(--fs-body)', lineHeight: 'var(--lh-body)', color: 'rgba(255,255,255,0.8)', maxWidth: 620 }}>
             {description || t('skeleton.defaultDescription')}
           </p>
         </div>
@@ -74,12 +73,12 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
 
       {/* Planned sections */}
       <section
-        style={{ background: '#f9fafb', borderBottom: BORDER, paddingTop: 80, paddingBottom: 80 }}
+        style={{ background: '#f9fafb', borderBottom: BORDER, paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}
       >
         <div className="flex flex-col items-center px-6 sm:px-10 lg:px-35" style={{ gap: 40 }}>
           <div className="flex flex-col items-center text-center" style={{ gap: 12, maxWidth: 640 }}>
-            <h2 style={{ fontWeight: 700, fontSize: 30, color: INK }}>{t('skeleton.comingSoon')}</h2>
-            <p style={{ fontSize: 16, color: '#6b7280' }}>
+            <h2 style={{ fontWeight: 700, fontSize: 'var(--fs-h2)', color: INK }}>{t('skeleton.comingSoon')}</h2>
+            <p style={{ fontSize: 'var(--fs-body)', color: '#6b7280' }}>
               {t('skeleton.comingSoonText')}
             </p>
           </div>
@@ -111,7 +110,7 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
           <a
             href="/"
             className="inline-flex items-center hover:opacity-90"
-            style={{ gap: 8, background: GOLD, padding: '12px 28px', borderRadius: 24 }}
+            style={{ gap: 8, background: GOLD, padding: 'var(--btn-pad)', borderRadius: 24 }}
           >
             <span className="font-inter" style={{ fontWeight: 700, fontSize: 14, color: '#ffffff' }}>
               {t('common.backToHome')}

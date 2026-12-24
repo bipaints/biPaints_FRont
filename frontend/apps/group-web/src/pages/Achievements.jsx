@@ -86,8 +86,7 @@ function Hero() {
   const stats = STATS.map((stat, i) => ({ ...stat, label: t('achievements.hero.stats')[i] }));
   return (
     <section
-      className="relative w-full overflow-hidden flex flex-col"
-      style={{ paddingTop: 72 /* fixed header height */ }}
+      className="relative w-full overflow-hidden flex flex-col justify-center ui-hero"
     >
       {/* ── BG image ── */}
       <div className="absolute inset-0">
@@ -108,11 +107,11 @@ function Hero() {
       </div>
 
       {/* ── Heading block ── */}
-      <div className="relative flex flex-col items-center text-center px-6 pt-16 pb-10">
+      <div className="relative flex flex-col items-center text-center ui-container py-10">
         {/* Eyebrow */}
         <p
           className="m-0 uppercase font-semibold"
-          style={{ fontSize: 12, letterSpacing: '3.5px', color: '#c8963e' }}
+          style={{ fontSize: 'var(--fs-eyebrow)', letterSpacing: '3.5px', color: '#c8963e' }}
         >
           {t('achievements.hero.eyebrow')}
         </p>
@@ -120,7 +119,7 @@ function Hero() {
         {/* H1 */}
         <h1
           className="font-serif font-bold text-white m-0 mt-4 leading-tight"
-          style={{ fontSize: 'clamp(32px, 5vw, 52px)', lineHeight: 1.15 }}
+          style={{ fontSize: 'var(--fs-h1)', lineHeight: 1.15 }}
         >
           {t('achievements.hero.title')}
         </h1>
@@ -157,7 +156,7 @@ function Hero() {
             <span
               className="mt-2 uppercase font-semibold"
               style={{
-                fontSize: 11,
+                fontSize: 'var(--fs-eyebrow)',
                 letterSpacing: '2.5px',
                 color: 'rgba(255,255,255,0.75)',
               }}
@@ -180,14 +179,14 @@ function SectionHead({ eyebrow, title }) {
     <div className="flex flex-col items-center text-center" style={{ gap: 12 }}>
       <p
         className="m-0 uppercase font-semibold"
-        style={{ fontSize: 12, letterSpacing: '3px', color: '#c8963e' }}
+        style={{ fontSize: 'var(--fs-eyebrow)', letterSpacing: '3px', color: '#c8963e' }}
       >
         {eyebrow}
       </p>
       <h2
         className="font-serif font-bold m-0"
         style={{
-          fontSize: 'clamp(26px, 3.5vw, 36px)',
+          fontSize: 'var(--fs-h2)',
           color: '#0f1f3d',
           lineHeight: 1.2,
         }}
@@ -223,7 +222,7 @@ function Leadership() {
   const { t } = useLanguage();
   const leaders = LEADERS.map((ldr, i) => ({ ...ldr, ...t('achievements.leadership.leaders')[i] }));
   return (
-    <section className="bg-white" style={{ paddingTop: 80, paddingBottom: 80 }}>
+    <section className="bg-white" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <div
         className="mx-auto flex flex-col items-center"
         style={{ maxWidth: 1280, paddingLeft: 24, paddingRight: 24, gap: 48 }}
@@ -345,7 +344,7 @@ function Certifications() {
   const { t } = useLanguage();
   const certs = CERTS.map((cert, i) => ({ ...cert, ...t('achievements.certifications.items')[i] }));
   return (
-    <section style={{ background: '#f4f7fb', paddingTop: 80, paddingBottom: 80 }}>
+    <section style={{ background: '#f4f7fb', paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <div
         className="mx-auto flex flex-col items-center"
         style={{ maxWidth: 1280, paddingLeft: 24, paddingRight: 24, gap: 48 }}
@@ -421,7 +420,7 @@ function Certifications() {
 function TrustedIndustries() {
   const { t } = useLanguage();
   return (
-    <section className="bg-white" style={{ paddingTop: 80, paddingBottom: 80 }}>
+    <section className="bg-white" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <div
         className="mx-auto flex flex-col items-center"
         style={{ maxWidth: 1280, paddingLeft: 24, paddingRight: 24, gap: 48 }}

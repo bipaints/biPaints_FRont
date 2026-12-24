@@ -4,6 +4,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { fadeUp, staggerContainer, viewportOnce } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
 import ContactForm from "./ContactForm";
+import BrandText from "../i18n/BrandText";
 
 // Link/label text lives in src/locales (footer.*), paired by index
 
@@ -106,7 +107,7 @@ export default function Footer() {
           viewport={viewportOnce}
           variants={staggerContainer(0.1)}
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 px-6 sm:px-10 lg:px-35"
-          style={{ paddingTop: 72, paddingBottom: 72, gap: 48 }}
+          style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)', gap: 'var(--grid-gap)' }}
         >
           <motion.div variants={fadeUp} className="flex flex-col" style={{ gap: 20 }}>
             <a href="/" className="inline-block w-fit">
@@ -156,7 +157,7 @@ export default function Footer() {
             <div className="flex flex-col" style={{ gap: 10 }}>
               {QUICK_LINKS.map((link, i) => (
                 <a key={link.label} href={link.href} className="hover:text-brand-dark cursor-pointer" style={{ fontSize: 14, color: "#6b7280", transition: "color 0.2s ease-in-out" }}>
-                  {t("footer.quickLinks")[i]}
+                  <BrandText>{t("footer.quickLinks")[i]}</BrandText>
                 </a>
               ))}
             </div>

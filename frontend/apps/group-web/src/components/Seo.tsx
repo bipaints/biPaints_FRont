@@ -11,6 +11,8 @@
  */
 
 import { useEffect } from "react";
+import { useGoogleTranslate } from "../i18n/useGoogleTranslate";
+import { localizeBrandTerms } from "../i18n/brandTerms";
 import { DEFAULT_OG_IMAGE, SITE_URL } from "../lib/seo";
 import type { SeoData } from "../lib/seo";
 
@@ -40,7 +42,11 @@ function setCanonical(href: string | null) {
   el.href = href;
 }
 
-export default function Seo({ title, description, path, image, noindex = false }: SeoData) {
+export default function Seo({ title: rawTitle, description: rawDescription, path, image, noindex = false }: SeoData) {
+  // Brand names (e.g. "BI Foundation") follow the chosen language in the tab title and meta tags
+  const { language } = useGoogleTranslate();
+  const title = localizeBrandTerms(rawTitle, language);
+  const description = localizeBrandTerms(rawDescription, language);
   useEffect(() => {
     const url = path ? `${SITE_URL}${path}` : null;
     const imageUrl = `${SITE_URL}${image ?? DEFAULT_OG_IMAGE}`;

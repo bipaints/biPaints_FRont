@@ -104,8 +104,7 @@ const Hero = () => {
   const { t } = useLanguage();
   return (
     <section
-      className="relative w-full overflow-hidden flex flex-col items-center justify-center"
-      style={{ minHeight: "680px" }}
+      className="relative w-full overflow-hidden flex flex-col items-center justify-center ui-hero"
     >
       {/* Background Image */}
       <div className="absolute inset-0">
@@ -124,19 +123,19 @@ const Hero = () => {
 
       {/* Hero Content */}
       <div
-        className="relative flex flex-col items-center text-center px-6"
-        style={{ gap: "20px", paddingTop: "140px", paddingBottom: "140px" }}
+        className="relative flex flex-col items-center text-center ui-container"
+        style={{ gap: "20px", paddingTop: 24, paddingBottom: 24 }}
       >
         <h1
           className="m-0 text-white font-bold"
-          style={{ fontSize: "40px", lineHeight: "1.15" }}
+          style={{ fontSize: 'var(--fs-h1)', lineHeight: "1.15" }}
         >
           {t("whereWeAre.hero.title")}
         </h1>
 
         <p
           className="font-light max-w-2xl text-white/90"
-          style={{ fontSize: "18px", lineHeight: "1.35" }}
+          style={{ fontSize: 'var(--fs-body)', lineHeight: "1.35" }}
         >
           {t("whereWeAre.hero.subtitle")}
         </p>
@@ -151,7 +150,7 @@ const Hero = () => {
             className="inline-flex items-center justify-center font-inter uppercase transition-all duration-200 hover:opacity-90"
             style={{
               background: "rgb(237, 166, 51)",
-              padding: "14px 28px",
+              padding: 'var(--btn-pad)',
               borderRadius: "24px",
               fontWeight: 400,
               fontSize: "12px",
@@ -166,7 +165,7 @@ const Hero = () => {
             href="/contact"
             className="inline-flex items-center justify-center font-inter uppercase transition-all duration-200 hover:bg-white/10"
             style={{
-              padding: "14px 28px",
+              padding: 'var(--btn-pad)',
               borderRadius: "24px",
               border: "1.5px solid #ffffff",
               fontWeight: 400,
@@ -209,7 +208,7 @@ const GlobalFootprint = () => {
     <section
       id="global-footprint"
       className="bg-white"
-      style={{ paddingTop: "100px", paddingBottom: "100px" }}
+      style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}
     >
       <div className="px-6 sm:px-10 lg:px-35 flex flex-col" style={{ gap: "56px" }}>
         {/* Section Heading */}
@@ -223,7 +222,7 @@ const GlobalFootprint = () => {
               className="font-inter uppercase"
               style={{
                 fontWeight: 700,
-                fontSize: "13px",
+                fontSize: 'var(--fs-eyebrow)',
                 letterSpacing: "3px",
                 color: "#d9a441",
               }}
@@ -236,7 +235,7 @@ const GlobalFootprint = () => {
             className="m-0"
             style={{
               fontWeight: 800,
-              fontSize: "36px",
+              fontSize: 'var(--fs-h2)',
               lineHeight: "1.15",
               color: "#0b1f3a",
             }}
@@ -247,7 +246,7 @@ const GlobalFootprint = () => {
           <p
             style={{
               fontWeight: 400,
-              fontSize: "18px",
+              fontSize: 'var(--fs-body)',
               lineHeight: "1.6",
               color: "#555",
             }}
@@ -372,7 +371,7 @@ const GlobalFootprint = () => {
                     className="font-inter uppercase"
                     style={{
                       fontWeight: 700,
-                      fontSize: "11px",
+                      fontSize: 'var(--fs-eyebrow)',
                       letterSpacing: "1.5px",
                       color: "#d9a441",
                     }}
@@ -421,8 +420,8 @@ const IndiaPresence = () => {
     <section
       style={{
         background: "#f4f7fb",
-        paddingTop: "100px",
-        paddingBottom: "100px",
+        paddingTop: 'var(--section-y)',
+        paddingBottom: 'var(--section-y)',
       }}
     >
       <div className="px-6 sm:px-10 lg:px-35 flex flex-col" style={{ gap: "56px" }}>
@@ -437,7 +436,7 @@ const IndiaPresence = () => {
               className="font-inter uppercase"
               style={{
                 fontWeight: 700,
-                fontSize: "13px",
+                fontSize: 'var(--fs-eyebrow)',
                 letterSpacing: "3px",
                 color: "#d9a441",
               }}
@@ -450,7 +449,7 @@ const IndiaPresence = () => {
             className="m-0"
             style={{
               fontWeight: 800,
-              fontSize: "36px",
+              fontSize: 'var(--fs-h2)',
               lineHeight: "1.15",
               color: "#0b1f3a",
             }}
@@ -461,7 +460,7 @@ const IndiaPresence = () => {
           <p
             style={{
               fontWeight: 400,
-              fontSize: "18px",
+              fontSize: 'var(--fs-body)',
               lineHeight: "1.6",
               color: "#555",
             }}
@@ -561,7 +560,7 @@ const IndiaPresence = () => {
                 className="font-inter uppercase"
                 style={{
                   fontWeight: 800,
-                  fontSize: "13px",
+                  fontSize: 'var(--fs-eyebrow)',
                   letterSpacing: "1.5px",
                   color: "#0b1f3a",
                 }}
@@ -604,7 +603,7 @@ const IndiaPresence = () => {
                 className="font-inter uppercase"
                 style={{
                   fontWeight: 800,
-                  fontSize: "13px",
+                  fontSize: 'var(--fs-eyebrow)',
                   letterSpacing: "1.5px",
                   color: "#0b1f3a",
                 }}
@@ -695,8 +694,8 @@ const Manufacturing = () => {
     <section
       className="bg-white"
       style={{
-        paddingTop: "100px",
-        paddingBottom: "100px",
+        paddingTop: 'var(--section-y)',
+        paddingBottom: 'var(--section-y)',
         borderBottom: "1px solid #eaeaea",
       }}
     >
@@ -726,7 +725,7 @@ const Manufacturing = () => {
                 className="font-inter uppercase"
                 style={{
                   fontWeight: 700,
-                  fontSize: "13px",
+                  fontSize: 'var(--fs-eyebrow)',
                   letterSpacing: "3px",
                   color: "#d9a441",
                 }}
@@ -739,7 +738,7 @@ const Manufacturing = () => {
               className="m-0"
               style={{
                 fontWeight: 800,
-                fontSize: "36px",
+                fontSize: 'var(--fs-h2)',
                 lineHeight: "1.15",
                 color: "#0b1f3a",
               }}
@@ -750,7 +749,7 @@ const Manufacturing = () => {
             <p
               style={{
                 fontWeight: 400,
-                fontSize: "18px",
+                fontSize: 'var(--fs-body)',
                 lineHeight: "1.6",
                 color: "#555",
               }}
@@ -777,7 +776,7 @@ const Manufacturing = () => {
               style={{
                 gap: "12px",
                 background: "#0b1f3a",
-                padding: "16px 32px",
+                padding: 'var(--btn-pad)',
                 borderRadius: "4px",
               }}
             >
@@ -809,7 +808,7 @@ const FinalCta = () => {
   return (
     <section
       className="relative overflow-hidden"
-      style={{ paddingTop: "140px", paddingBottom: "140px" }}
+      style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}
     >
       {/* Background Image */}
       <div className="absolute inset-0">
@@ -838,7 +837,7 @@ const FinalCta = () => {
             className="font-inter uppercase"
             style={{
               fontWeight: 700,
-              fontSize: "13px",
+              fontSize: 'var(--fs-eyebrow)',
               letterSpacing: "3px",
               color: "#ffffff",
             }}
@@ -851,7 +850,7 @@ const FinalCta = () => {
           className="m-0 text-white"
           style={{
             fontWeight: 800,
-            fontSize: "56px",
+            fontSize: 'var(--fs-h2)',
             lineHeight: "1.15",
             maxWidth: "800px",
           }}
@@ -863,7 +862,7 @@ const FinalCta = () => {
           className="m-0 text-white/70"
           style={{
             fontWeight: 400,
-            fontSize: "18px",
+            fontSize: 'var(--fs-body)',
             lineHeight: "1.55",
             maxWidth: "700px",
           }}
@@ -882,7 +881,7 @@ const FinalCta = () => {
             style={{
               gap: "12px",
               background: "#d9a441",
-              padding: "16px 32px",
+              padding: 'var(--btn-pad)',
               borderRadius: "4px",
             }}
           >
@@ -906,7 +905,7 @@ const FinalCta = () => {
             style={{
               gap: "12px",
               background: "transparent",
-              padding: "16px 32px",
+              padding: 'var(--btn-pad)',
               borderRadius: "4px",
               border: "1px solid #ffffff",
             }}

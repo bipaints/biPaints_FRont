@@ -10,8 +10,8 @@ import { useLanguage } from '../../context/LanguageContext';
 function AboutChairman() {
   const { t } = useLanguage();
   return (
-    <section className="bg-[#f9fafb] py-6 sm:py-7 lg:py-8 scroll-mt-14">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col-reverse lg:flex-row items-center gap-6 lg:gap-12">
+    <section className="bg-[#f9fafb] ui-section scroll-mt-14">
+      <div className="ui-container flex flex-col-reverse lg:flex-row items-center gap-6 lg:gap-12">
         
         {/* Left Column: Quote & Founder Meta */}
         <div className="flex flex-col items-start flex-1 space-y-3 sm:space-y-4">
@@ -20,7 +20,7 @@ function AboutChairman() {
           </div>
 
           <p
-            className="font-serif font-medium text-base sm:text-[18px] text-[#1b1b2f] m-0 leading-relaxed"
+            className="font-serif font-medium ui-body text-[#1b1b2f] m-0"
           >
             {t('about.chairman.quote')}
           </p>

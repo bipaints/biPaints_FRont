@@ -11,7 +11,7 @@ const withText = (items, text) => items.map((item, i) => ({ ...item, ...text[i] 
 const Hero = () => {
   const { t } = useLanguage();
   return (
-    <section className="relative w-full overflow-hidden pt-[70px]" style={{ minHeight: "640px" }}>
+    <section className="relative w-full overflow-hidden flex flex-col justify-center ui-hero">
       {/* Background Hero Image */}
       <div className="absolute inset-0">
         <img
@@ -31,12 +31,12 @@ const Hero = () => {
       />
 
       {/* Hero Content */}
-      <div className="relative flex flex-col items-center justify-center text-center mx-auto px-6 py-24 sm:py-28 max-w-[680px] min-h-[560px] gap-7">
+      <div className="relative flex flex-col items-center justify-center text-center mx-auto px-6 py-6 max-w-[680px] gap-7">
         {/* The page's only H1 (h1 and h2 share the same base CSS, so it looks the same) */}
-        <h1 className="font-bold text-4xl sm:text-[40px] leading-[1.1] m-0 text-[#F4F4F6]">
+        <h1 className="font-bold ui-h1 m-0 text-[#F4F4F6]">
           {t("whatWeDo.hero.title")}
         </h1>
-        <p className="font-normal text-base leading-[1.6] text-white/85">
+        <p className="font-normal ui-body text-white/85">
           {t("whatWeDo.hero.description")}
         </p>
 
@@ -89,8 +89,8 @@ const BusinessCategories = () => {
   ], t("whatWeDo.categories.items"));
 
   return (
-    <section className="bg-white py-[100px]">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col gap-14">
+    <section className="bg-white ui-section">
+      <div className="ui-container flex flex-col gap-14">
         {/* Section Heading */}
         <div className="flex flex-col items-center text-center mx-auto gap-5 max-w-[910px]">
           <div className="flex items-center gap-2">
@@ -99,10 +99,10 @@ const BusinessCategories = () => {
               {t("whatWeDo.categories.eyebrow")}
             </span>
           </div>
-          <h2 className="font-extrabold text-3xl sm:text-[40px] leading-[1.15] text-[#0a1b3f] m-0">
+          <h2 className="font-extrabold ui-h2 text-[#0a1b3f] m-0">
             {t("whatWeDo.categories.heading")}
           </h2>
-          <p className="font-normal text-base leading-[1.6] text-[#20252b]">
+          <p className="font-normal ui-body text-[#20252b]">
             {t("whatWeDo.categories.description")}
           </p>
         </div>
@@ -174,8 +174,8 @@ const OurSolutions = () => {
   ], t("whatWeDo.solutions.items"));
 
   return (
-    <section className="bg-[#f4f7fb] py-[100px]">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col items-center gap-10">
+    <section className="bg-[#f4f7fb] ui-section">
+      <div className="ui-container flex flex-col items-center gap-10">
         {/* Section Heading */}
         <div className="flex flex-col items-center text-center gap-5">
           <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ const OurSolutions = () => {
               {t("whatWeDo.solutions.eyebrow")}
             </span>
           </div>
-          <h2 className="font-bold text-3xl sm:text-[36px] leading-[1.15] tracking-[-1px] text-[#0b1f3a] m-0">
+          <h2 className="font-bold ui-h2 tracking-[-1px] text-[#0b1f3a] m-0">
             {t("whatWeDo.solutions.heading")}
           </h2>
         </div>
@@ -266,8 +266,8 @@ const ProcessSection = () => {
   ], t("whatWeDo.process.steps"));
 
   return (
-    <section className="bg-white py-[100px] border-b border-[#eaeaea]">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col gap-16">
+    <section className="bg-white ui-section border-b border-[#eaeaea]">
+      <div className="ui-container flex flex-col gap-16">
         {/* Section Heading & Subtitle */}
         <div className="flex flex-col lg:flex-row items-start lg:items-end gap-6 lg:gap-16">
           <div className="flex flex-col items-start flex-1 gap-5">
@@ -277,11 +277,11 @@ const ProcessSection = () => {
                 {t("whatWeDo.process.eyebrow")}
               </span>
             </div>
-            <h2 className="font-extrabold text-2xl sm:text-[32px] leading-[1.15] text-[#0b1f3a] m-0">
+            <h2 className="font-extrabold ui-h2 text-[#0b1f3a] m-0">
               {t("whatWeDo.process.heading")}
             </h2>
           </div>
-          <p className="flex-1 font-normal text-base sm:text-[18px] leading-[1.6] text-[#555]">
+          <p className="flex-1 font-normal ui-body text-[#555]">
             {t("whatWeDo.process.description")}
           </p>
         </div>
@@ -341,8 +341,8 @@ const Innovation = () => {
   ], t("whatWeDo.innovation.cards"));
 
   return (
-    <section className="bg-[#0f1a2e] py-[100px]">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col gap-16">
+    <section className="bg-[#0f1a2e] ui-section">
+      <div className="ui-container flex flex-col gap-16">
         {/* Section Heading */}
         <div className="flex flex-col items-start gap-5">
           <div className="flex items-center gap-2">
@@ -351,10 +351,10 @@ const Innovation = () => {
               {t("whatWeDo.innovation.eyebrow")}
             </span>
           </div>
-          <h2 className="font-extrabold text-3xl sm:text-[36px] leading-[1.15] text-white m-0">
+          <h2 className="font-extrabold ui-h2 text-white m-0">
             {t("whatWeDo.innovation.heading")}
           </h2>
-          <p className="font-normal text-base sm:text-[18px] leading-[1.6] text-white/70 max-w-[800px]">
+          <p className="font-normal ui-body text-white/70 max-w-[800px]">
             {t("whatWeDo.innovation.description")}
           </p>
         </div>
@@ -375,7 +375,7 @@ const Innovation = () => {
                   <span className="font-inter uppercase font-extrabold text-[18px] tracking-[1px] text-[#d9a441]">
                     {card.title}
                   </span>
-                  <p className="font-normal text-[15px] leading-[1.6] text-white/70">
+                  <p className="font-normal ui-body text-white/70">
                     {card.description}
                   </p>
                 </div>
@@ -395,8 +395,8 @@ const OurPeople = () => {
   const { t } = useLanguage();
   const statLabels = t("whatWeDo.people.stats");
   return (
-    <section className="bg-white py-[100px] border-b border-[#eaeaea]">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+    <section className="bg-white ui-section border-b border-[#eaeaea]">
+      <div className="ui-container flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
         {/* Left Column: Heading, Stats & Career Link */}
         <div className="flex flex-col items-start flex-1 gap-12">
           <div className="flex flex-col items-start gap-5">
@@ -406,10 +406,10 @@ const OurPeople = () => {
                 {t("whatWeDo.people.eyebrow")}
               </span>
             </div>
-            <h2 className="font-extrabold text-3xl sm:text-[40px] leading-[1.15] text-[#0b1f3a] m-0">
+            <h2 className="font-extrabold ui-h2 text-[#0b1f3a] m-0">
               {t("whatWeDo.people.heading")}
             </h2>
-            <p className="font-normal text-[15px] leading-[1.6] text-[#555] max-w-[760px]">
+            <p className="font-normal ui-body text-[#555] max-w-[760px]">
               {t("whatWeDo.people.description")}
             </p>
           </div>
@@ -480,8 +480,8 @@ const OurPresence = () => {
   }));
 
   return (
-    <section className="bg-[#f4f7fb] py-[100px]">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col gap-16">
+    <section className="bg-[#f4f7fb] ui-section">
+      <div className="ui-container flex flex-col gap-16">
         {/* Section Heading & Subtitle */}
         <div className="flex flex-col lg:flex-row items-start lg:items-end gap-8 lg:gap-20">
           <div className="flex flex-col items-start flex-1 gap-5">
@@ -491,11 +491,11 @@ const OurPresence = () => {
                 {t("whatWeDo.presence.eyebrow")}
               </span>
             </div>
-            <h2 className="font-extrabold text-3xl sm:text-[36px] leading-[1.15] text-[#0b1f3a] m-0">
+            <h2 className="font-extrabold ui-h2 text-[#0b1f3a] m-0">
               {t("whatWeDo.presence.heading")}
             </h2>
           </div>
-          <p className="flex-1 font-normal text-base sm:text-[18px] leading-[1.6] text-[#555]">
+          <p className="flex-1 font-normal ui-body text-[#555]">
             {t("whatWeDo.presence.description")}
           </p>
         </div>
@@ -556,7 +556,7 @@ const OurPresence = () => {
 const FinalCTA = () => {
   const { t } = useLanguage();
   return (
-    <section className="relative overflow-hidden py-[100px] sm:py-[140px]">
+    <section className="relative overflow-hidden ui-section sm:py-[140px]">
       {/* Background Image */}
       <div className="absolute inset-0">
         <img
@@ -571,17 +571,17 @@ const FinalCTA = () => {
       <div className="absolute inset-0 bg-[#0b1f3a]/90" />
 
       {/* CTA Box Content */}
-      <div className="relative max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col items-center text-center gap-8">
+      <div className="relative ui-container flex flex-col items-center text-center gap-8">
         <div className="flex items-center gap-2">
           <span className="w-3 h-[2px] bg-white" />
           <span className="font-inter uppercase font-bold text-[13px] tracking-[3px] text-white">
             {t("whatWeDo.finalCta.eyebrow")}
           </span>
         </div>
-        <h2 className="font-extrabold text-3xl sm:text-[56px] leading-[1.15] text-white m-0 max-w-[800px]">
+        <h2 className="font-extrabold ui-h2 text-white m-0 max-w-[800px]">
           {t("whatWeDo.finalCta.heading")}
         </h2>
-        <p className="font-normal text-base sm:text-[18px] leading-[1.55] text-white/70 max-w-[700px]">
+        <p className="font-normal ui-body text-white/70 max-w-[700px]">
           {t("whatWeDo.finalCta.description")}
         </p>
 

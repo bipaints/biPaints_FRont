@@ -4,6 +4,7 @@ import { Menu, X, ChevronDown, ChevronRight, ArrowRight, ExternalLink, Search, U
 import { EASE_OUT } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
+import BrandText from "../i18n/BrandText";
 import { BUSINESS_ROUTES } from "../data/businessData";
 
 const ABOUT_LINKS = [
@@ -245,7 +246,7 @@ export default function Header({ currentRoute = "/" }) {
                 }`}
                 style={NAV_TEXT_STYLE}
               >
-                {t(`nav.items.${item.key}`)}
+                <BrandText>{t(`nav.items.${item.key}`)}</BrandText>
                 {item.dropdown && (
                   <ChevronDown
                     size={13}
@@ -541,7 +542,7 @@ export default function Header({ currentRoute = "/" }) {
       </div>
 
       {/* ── Mobile Header ── */}
-      <div className="xl:hidden flex items-center justify-between px-6 h-16 relative z-10 bg-white">
+      <div className="xl:hidden flex items-center justify-between px-6 sm:px-10 h-16 relative z-10 bg-white">
         <a href="/" className="notranslate" translate="no" onClick={closeDropdown}>
           <img
             src="/bi-logo.svg"
@@ -591,7 +592,7 @@ export default function Header({ currentRoute = "/" }) {
                       }`}
                       style={{ transition: "all 0.22s ease-in-out" }}
                     >
-                      {t(`nav.items.${item.key}`)}
+                      <BrandText>{t(`nav.items.${item.key}`)}</BrandText>
                       <ChevronDown
                         size={15}
                         className={`transition-transform duration-300 ${mobileExpanded === item.key ? "rotate-180" : ""}`}
@@ -633,7 +634,7 @@ export default function Header({ currentRoute = "/" }) {
                     }`}
                     style={{ transition: "all 0.22s ease-in-out" }}
                   >
-                    {t(`nav.items.${item.key}`)}
+                    <BrandText>{t(`nav.items.${item.key}`)}</BrandText>
                   </a>
                 )
               )}

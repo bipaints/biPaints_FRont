@@ -208,3 +208,50 @@ body {
 font[style*="vertical-align: inherit"] {
   vertical-align: inherit !important;
 }
+
+/* ── Shared sizing system (reference: the Home page) ─────────────
+   Every value below is what the Home sections use today. Pages use these
+   tokens / classes (or the components in components/ui/Layout.tsx) instead
+   of their own numbers. Change a value here and every page follows. */
+:root {
+  --gutter-x: 1.5rem;       /* Home: px-6 */
+  --section-y: 80px;        /* Home: News / Features sections */
+  --hero-h: 578px;          /* Home: hero carousel */
+  --hero-text-gap: 16px;
+  --grid-gap: 32px;         /* Home: feature + news card grids */
+  --fs-h1: 32px;            /* Home: hero title */
+  --fs-h2: 32px;            /* Home: section headings */
+  --fs-h3: 22px;            /* Home: feature card title */
+  --fs-card-title: 18px;    /* Home: news / business card title */
+  --fs-eyebrow: 13px;       /* Home: section eyebrows */
+  --fs-body: 15px;          /* Home: paragraphs */
+  --fs-small: 13px;         /* Home: card text */
+  --fs-btn: 14px;           /* Home: buttons */
+  --lh-heading: 1.2;
+  --lh-body: 1.7;
+  --btn-pad: 12px 24px;     /* Home: outline buttons */
+  --card-radius: 12px;
+}
+@media (min-width: 640px) {
+  :root { --gutter-x: 2.5rem; }  /* Home: sm:px-10 */
+}
+@media (min-width: 1024px) {
+  :root { --gutter-x: 8.75rem; } /* Home: lg:px-35 (140px) */
+}
+
+.ui-container { width: 100%; padding-left: var(--gutter-x); padding-right: var(--gutter-x); }
+.ui-section { padding-top: var(--section-y); padding-bottom: var(--section-y); }
+.ui-hero { min-height: calc(var(--hero-h) + var(--header-height)); padding-top: var(--header-height); }
+.ui-grid { display: grid; gap: var(--grid-gap); }
+.ui-h1 { font-size: var(--fs-h1); line-height: 1.3; }
+.ui-h2 { font-size: var(--fs-h2); line-height: var(--lh-heading); }
+.ui-h3 { font-size: var(--fs-h3); line-height: 1.3; }
+.ui-card-title { font-size: var(--fs-card-title); line-height: 1.3; }
+.ui-eyebrow { font-size: var(--fs-eyebrow); letter-spacing: 2px; }
+.ui-body { font-size: var(--fs-body); line-height: var(--lh-body); }
+.ui-small { font-size: var(--fs-small); line-height: 1.6; }
+.ui-btn { font-size: var(--fs-btn); padding: var(--btn-pad); }
+
+/* No horizontal scroll at any width (long Hindi/Gujarati words wrap instead) */
+html, body { max-width: 100%; overflow-x: clip; }
+img, video { max-width: 100%; }

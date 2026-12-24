@@ -10,8 +10,8 @@ import { useLanguage } from '../../context/LanguageContext';
 function AboutJourney() {
   const { t } = useLanguage();
   return (
-    <section id="journey" className="w-full py-6 lg:py-8 scroll-mt-14">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-[140px]">
+    <section id="journey" className="w-full ui-section scroll-mt-14">
+      <div className="ui-container">
         <div className="flex flex-col lg:flex-row items-stretch rounded-2xl lg:rounded-none overflow-hidden min-h-[360px] lg:min-h-[420px] border border-gray-100 lg:border-none shadow-xs lg:shadow-none">
           
           {/* Left Column: Headquarters Photo */}
@@ -27,7 +27,7 @@ function AboutJourney() {
           {/* Right Column: Journey Narrative & 2012-2026 Timeline Bar */}
           <div className="bg-white flex flex-1 flex-col justify-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 lg:py-10 space-y-5 sm:space-y-6">
             <div className="flex flex-col items-start w-full gap-3">
-              <h2 className="uppercase font-serif text-xl sm:text-[24px] leading-tight tracking-[2px] text-[#0a1b3f] m-0 font-bold">
+              <h2 className="uppercase font-serif ui-h2 tracking-[2px] text-[#0a1b3f] m-0 font-bold">
                 {t('about.journey.heading')}
               </h2>
               <p className="font-normal text-sm sm:text-[15px] leading-relaxed text-[#4b5563] m-0">

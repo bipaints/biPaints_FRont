@@ -12,8 +12,8 @@ function AboutSustainability() {
   const pillars = t('about.sustainability.pillars');
 
   return (
-    <section className="bg-white py-8 sm:py-10 lg:py-12">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col lg:flex-row items-center gap-8 lg:gap-14">
+    <section className="bg-white ui-section">
+      <div className="ui-container flex flex-col lg:flex-row items-center gap-8 lg:gap-14">
         
         {/* Left Column: Sustainable Eco-Factory Image */}
         <div className="relative w-full lg:flex-1 overflow-hidden shrink-0 h-[260px] sm:h-[320px] max-w-[631px] rounded-3xl border border-[#ede8df] shadow-md">
@@ -37,7 +37,7 @@ function AboutSustainability() {
               </span>
             </div>
 
-            <h2 className="font-serif text-2xl sm:text-[28px] leading-tight text-[#1b1b2f] font-bold">
+            <h2 className="font-serif ui-h2 text-[#1b1b2f] font-bold">
               {t('about.sustainability.heading')}
             </h2>
 

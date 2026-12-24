@@ -33,6 +33,8 @@ import {
   viewportOnce,
 } from '../lib/motion';
 import { useLanguage } from '../context/LanguageContext';
+import BrandText from '../i18n/BrandText';
+import { localizeBrandTerms } from '../i18n/brandTerms';
 
 const GOLD = '#c8963e';
 const INK = '#0f1f3d';
@@ -53,15 +55,15 @@ function RevealHeading({ as = 'h2', text, style }) {
 // SECTION 1 — HERO
 // ─────────────────────────────────────────────────────────
 function FoundationHero() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <section
       className="relative w-full overflow-hidden flex flex-col justify-center"
-      style={{ paddingTop: 'var(--header-height)', height: 640 }}
+      style={{ paddingTop: 'var(--header-height)', minHeight: 'calc(var(--hero-h) + var(--header-height))' }}
     >
       <img
         src="/bi-foundation-hero.jpg"
-        alt={t('foundation.hero.imageAlt')}
+        alt={localizeBrandTerms(t('foundation.hero.imageAlt'), language)}
         className="absolute inset-0 w-full h-full object-cover"
         loading="eager"
       />
@@ -85,7 +87,7 @@ function FoundationHero() {
           className="font-inter uppercase"
           style={{ fontWeight: 700, fontSize: 14, letterSpacing: '3px', color: GOLD }}
         >
-          {t('foundation.hero.eyebrow')}
+          <BrandText>{t('foundation.hero.eyebrow')}</BrandText>
         </motion.p>
 
         <motion.h1
@@ -104,9 +106,9 @@ function FoundationHero() {
 
         <motion.p
           variants={fadeUp}
-          style={{ fontSize: 16, lineHeight: 1.6, color: 'rgba(255,255,255,0.8)', maxWidth: 620 }}
+          style={{ fontSize: 'var(--fs-body)', lineHeight: 'var(--lh-body)', color: 'rgba(255,255,255,0.8)', maxWidth: 620 }}
         >
-          {t('foundation.hero.description')}
+          <BrandText>{t('foundation.hero.description')}</BrandText>
         </motion.p>
 
         <motion.div
@@ -117,7 +119,7 @@ function FoundationHero() {
           <a
             href="#focus"
             className="inline-flex items-center"
-            style={{ background: GOLD, padding: '14px 32px', borderRadius: 24 }}
+            style={{ background: GOLD, padding: 'var(--btn-pad)', borderRadius: 24 }}
           >
             <span
               className="font-inter"
@@ -150,9 +152,9 @@ function FoundationHero() {
 // SECTION 2 — OUR PURPOSE
 // ─────────────────────────────────────────────────────────
 function FoundationPurpose() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
-    <section className="bg-white" style={{ paddingTop: 80, paddingBottom: 80 }}>
+    <section className="bg-white" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <motion.div
         initial="hidden"
         whileInView="visible"
@@ -164,10 +166,10 @@ function FoundationPurpose() {
         <motion.div variants={fadeUp} className="flex flex-1 flex-col items-start" style={{ gap: 24 }}>
           <div className="flex items-center" style={{ gap: 16 }}>
             <span style={{ width: 4, height: 40, borderRadius: 2, background: GOLD }} />
-            <RevealHeading text={t('foundation.purpose.heading')} style={{ fontWeight: 700, fontSize: 34, color: INK }} />
+            <RevealHeading text={t('foundation.purpose.heading')} style={{ fontWeight: 700, fontSize: 'var(--fs-h2)', color: INK }} />
           </div>
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: BODY }}>
-            {t('foundation.purpose.description')}
+          <p style={{ fontSize: 'var(--fs-body)', lineHeight: 'var(--lh-body)', color: BODY }}>
+            <BrandText>{t('foundation.purpose.description')}</BrandText>
           </p>
         </motion.div>
 
@@ -178,7 +180,7 @@ function FoundationPurpose() {
         >
           <img
             src="/bi-foundation-purpose.jpg"
-            alt={t('foundation.purpose.imageAlt')}
+            alt={localizeBrandTerms(t('foundation.purpose.imageAlt'), language)}
             className="absolute inset-0 w-full h-full object-cover"
             loading="lazy"
           />
@@ -209,8 +211,8 @@ function FoundationFocus() {
         background: '#f9fafb',
         borderTop: BORDER,
         borderBottom: BORDER,
-        paddingTop: 80,
-        paddingBottom: 80,
+        paddingTop: 'var(--section-y)',
+        paddingBottom: 'var(--section-y)',
       }}
     >
       <motion.div
@@ -226,8 +228,8 @@ function FoundationFocus() {
           className="flex flex-col items-center text-center"
           style={{ gap: 12, maxWidth: 700 }}
         >
-          <RevealHeading text={t('foundation.focus.heading')} style={{ fontWeight: 700, fontSize: 34, color: INK }} />
-          <p style={{ fontSize: 16, color: '#6b7280' }}>
+          <RevealHeading text={t('foundation.focus.heading')} style={{ fontWeight: 700, fontSize: 'var(--fs-h2)', color: INK }} />
+          <p style={{ fontSize: 'var(--fs-body)', color: '#6b7280' }}>
             {t('foundation.focus.description')}
           </p>
         </motion.div>
@@ -272,9 +274,9 @@ function FoundationFocus() {
 // SECTION 4 — FEATURED INITIATIVE
 // ─────────────────────────────────────────────────────────
 function FoundationFeatured() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
-    <section style={{ background: '#f9fafb', paddingTop: 80, paddingBottom: 80 }}>
+    <section style={{ background: '#f9fafb', paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <motion.div
         initial="hidden"
         whileInView="visible"
@@ -290,7 +292,7 @@ function FoundationFeatured() {
         >
           <img
             src="/bi-foundation-featured.jpg"
-            alt={t('foundation.featured.imageAlt')}
+            alt={localizeBrandTerms(t('foundation.featured.imageAlt'), language)}
             className="absolute inset-0 w-full h-full object-cover"
             loading="lazy"
           />
@@ -299,16 +301,16 @@ function FoundationFeatured() {
         <motion.div variants={fadeUp} className="flex flex-1 flex-col items-start" style={{ gap: 24 }}>
           <p
             className="font-inter uppercase"
-            style={{ fontWeight: 700, fontSize: 13, letterSpacing: '2px', color: GOLD }}
+            style={{ fontWeight: 700, fontSize: 'var(--fs-eyebrow)', letterSpacing: '2px', color: GOLD }}
           >
             {t('foundation.featured.eyebrow')}
           </p>
           <RevealHeading
             text={t('foundation.featured.heading')}
-            style={{ fontWeight: 700, fontSize: 32, color: INK }}
+            style={{ fontWeight: 700, fontSize: 'var(--fs-h2)', color: INK }}
           />
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: BODY }}>
-            {t('foundation.featured.description')}
+          <p style={{ fontSize: 'var(--fs-body)', lineHeight: 'var(--lh-body)', color: BODY }}>
+            <BrandText>{t('foundation.featured.description')}</BrandText>
           </p>
         </motion.div>
       </motion.div>
@@ -322,7 +324,7 @@ function FoundationFeatured() {
 function FoundationClosingCta() {
   const { t } = useLanguage();
   return (
-    <section className="relative overflow-hidden" style={{ paddingTop: 100, paddingBottom: 100 }}>
+    <section className="relative overflow-hidden" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <motion.div
         initial={{ scale: 1.1 }}
         whileInView={{ scale: 1 }}
@@ -352,7 +354,7 @@ function FoundationClosingCta() {
       >
         <RevealHeading
           text={t('foundation.closing.heading')}
-          style={{ fontWeight: 700, fontSize: 34, color: '#ffffff' }}
+          style={{ fontWeight: 700, fontSize: 'var(--fs-h2)', color: '#ffffff' }}
         />
         <motion.p
           variants={fadeUp}

@@ -29,15 +29,15 @@ function AboutValues() {
   ].map((item, i) => ({ ...item, ...t('about.values.items')[i] }));
 
   return (
-    <section className="bg-[#f9fafb] py-8 sm:py-10 lg:py-12">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-[140px] flex flex-col items-center gap-8 sm:gap-10">
+    <section className="bg-[#f9fafb] ui-section">
+      <div className="ui-container flex flex-col items-center gap-8 sm:gap-10">
         
         {/* Section Header */}
         <div className="flex flex-col items-center text-center gap-2.5">
           <span className="font-inter uppercase font-semibold text-xs tracking-[3px] text-[#d97706]">
             {t('about.values.eyebrow')}
           </span>
-          <h2 className="font-serif text-2xl sm:text-[28px] leading-tight text-[#1b1b2f] font-bold">
+          <h2 className="font-serif ui-h2 text-[#1b1b2f] font-bold">
             {t('about.values.heading')}
           </h2>
           <span className="w-8 h-1 rounded-[2px] bg-[#d97706]" />
@@ -64,12 +64,12 @@ function AboutValues() {
                 </span>
 
                 {/* Pillar Title */}
-                <h3 className="text-xl font-bold text-[#1b1b2f] font-serif m-0">
+                <h3 className="ui-h3 font-bold text-[#1b1b2f] font-serif m-0">
                   {item.title}
                 </h3>
 
                 {/* Pillar Description */}
-                <p className="font-normal text-xs sm:text-sm leading-relaxed text-[#4b5563] m-0">
+                <p className="font-normal ui-small text-[#4b5563] m-0">
                   {item.description}
                 </p>
               </div>

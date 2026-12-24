@@ -44,8 +44,7 @@ function SustainabilityHero() {
   const { t } = useLanguage();
   return (
     <section
-      className="relative w-full flex flex-col justify-end overflow-hidden"
-      style={{ height: '100vh', minHeight: 600 }}
+      className="relative w-full flex flex-col justify-end overflow-hidden ui-hero"
     >
       {/* Background image — wind turbines at sunset over green hills */}
       <img
@@ -67,14 +66,14 @@ function SustainabilityHero() {
 
       {/* Content — left-aligned, positioned in lower portion */}
       <div
-        className="relative flex flex-col items-start px-8 sm:px-12 lg:px-24"
-        style={{ maxWidth: 820, width: '100%', paddingBottom: 'clamp(60px, 10vh, 120px)' }}
+        className="relative flex flex-col items-start ui-container"
+        style={{ maxWidth: 'calc(820px + var(--gutter-x) * 2)', paddingBottom: 'var(--section-y)' }}
       >
         {/* Eyebrow badge — bordered pill */}
         <span
           className="inline-block uppercase font-bold"
           style={{
-            fontSize: 11,
+            fontSize: 'var(--fs-eyebrow)',
             letterSpacing: '2.5px',
             color: '#ffffff',
             padding: '8px 20px',
@@ -90,7 +89,7 @@ function SustainabilityHero() {
         <h1
           className="font-serif font-bold text-white m-0"
           style={{
-            fontSize: 'clamp(32px, 5vw, 52px)',
+            fontSize: 'var(--fs-h1)',
             lineHeight: 1.15,
             marginBottom: 20,
           }}
@@ -164,7 +163,7 @@ function CorePillars() {
     <section
       id="core-pillars"
       className="bg-white"
-      style={{ paddingTop: 88, paddingBottom: 88 }}
+      style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}
     >
       <div
         className="mx-auto flex flex-col items-center"
@@ -174,13 +173,13 @@ function CorePillars() {
         <div className="flex flex-col items-center text-center" style={{ gap: 12 }}>
           <p
             className="m-0 uppercase font-semibold"
-            style={{ fontSize: 12, letterSpacing: '3px', color: '#c8963e' }}
+            style={{ fontSize: 'var(--fs-eyebrow)', letterSpacing: '3px', color: '#c8963e' }}
           >
             {t('sustainability.pillars.eyebrow')}
           </p>
           <h2
             className="font-serif font-bold m-0"
-            style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', color: '#0f1f3d', lineHeight: 1.2 }}
+            style={{ fontSize: 'var(--fs-h2)', color: '#0f1f3d', lineHeight: 1.2 }}
           >
             {t('sustainability.pillars.heading')}
           </h2>
@@ -290,7 +289,7 @@ function CorePillars() {
 function LongTermVision() {
   const { t } = useLanguage();
   return (
-    <section style={{ background: '#f4f7fb', paddingTop: 88, paddingBottom: 88 }}>
+    <section style={{ background: '#f4f7fb', paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <div
         className="mx-auto flex flex-col lg:flex-row items-center"
         style={{ maxWidth: 1280, paddingLeft: 24, paddingRight: 24, gap: 64 }}
@@ -318,7 +317,7 @@ function LongTermVision() {
           {/* Eyebrow */}
           <p
             className="m-0 uppercase font-semibold"
-            style={{ fontSize: 12, letterSpacing: '3px', color: '#c8963e' }}
+            style={{ fontSize: 'var(--fs-eyebrow)', letterSpacing: '3px', color: '#c8963e' }}
           >
             {t('sustainability.vision.eyebrow')}
           </p>
@@ -326,7 +325,7 @@ function LongTermVision() {
           {/* Heading */}
           <h2
             className="font-serif font-bold m-0"
-            style={{ fontSize: 'clamp(24px, 3vw, 36px)', color: '#0f1f3d', lineHeight: 1.25 }}
+            style={{ fontSize: 'var(--fs-h2)', color: '#0f1f3d', lineHeight: 1.25 }}
           >
             {t('sustainability.vision.heading')}
           </h2>
@@ -364,7 +363,7 @@ function LongTermVision() {
 function ZedCertification() {
   const { t } = useLanguage();
   return (
-    <section className="bg-white" style={{ paddingTop: 88, paddingBottom: 88 }}>
+    <section className="bg-white" style={{ paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}>
       <div
         className="mx-auto flex flex-col lg:flex-row items-center"
         style={{ maxWidth: 1280, paddingLeft: 24, paddingRight: 24, gap: 64 }}
@@ -374,7 +373,7 @@ function ZedCertification() {
           {/* Eyebrow */}
           <p
             className="m-0 uppercase font-semibold"
-            style={{ fontSize: 12, letterSpacing: '3px', color: '#c8963e' }}
+            style={{ fontSize: 'var(--fs-eyebrow)', letterSpacing: '3px', color: '#c8963e' }}
           >
             {t('sustainability.zed.eyebrow')}
           </p>
@@ -382,7 +381,7 @@ function ZedCertification() {
           {/* Main heading */}
           <h2
             className="font-serif font-bold m-0"
-            style={{ fontSize: 'clamp(24px, 3vw, 36px)', color: '#0f1f3d', lineHeight: 1.25 }}
+            style={{ fontSize: 'var(--fs-h2)', color: '#0f1f3d', lineHeight: 1.25 }}
           >
             {t('sustainability.zed.heading')}
           </h2>
@@ -395,7 +394,7 @@ function ZedCertification() {
           {/* Subheading */}
           <p
             className="font-semibold m-0"
-            style={{ fontSize: 16, color: '#1a5276', lineHeight: 1.5 }}
+            style={{ fontSize: 'var(--fs-body)', color: '#1a5276', lineHeight: 'var(--lh-body)' }}
           >
             {t('sustainability.zed.tagline')}
           </p>

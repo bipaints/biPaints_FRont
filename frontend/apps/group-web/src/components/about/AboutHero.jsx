@@ -13,8 +13,8 @@ import { useLanguage } from '../../context/LanguageContext';
 function AboutHero() {
   const { t } = useLanguage();
   return (
-    <section className="font-inter pt-[70px] scroll-mt-[70px]">
-      <div className="relative w-full overflow-hidden h-[500px] sm:h-[500px] lg:h-[500px]">
+    <section className="font-inter" style={{ paddingTop: "var(--header-height)" }}>
+      <div className="relative w-full overflow-hidden" style={{ height: "var(--hero-h)" }}>
         {/* Background Image Container */}
         <div className="absolute inset-0">
           <img
@@ -32,7 +32,7 @@ function AboutHero() {
 
         {/* Hero Title */}
         <h1
-          className="relative h-full flex items-center justify-center text-center font-serif text-2xl sm:text-4xl lg:text-[42px] font-bold text-white tracking-wide drop-shadow-sm px-4"
+          className="relative h-full flex items-center justify-center text-center font-serif ui-h1 font-bold text-white tracking-wide drop-shadow-sm px-4"
           style={{ lineHeight: 1.1 }}
         >
           {t('about.hero.title')}
