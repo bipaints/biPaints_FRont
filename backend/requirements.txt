@@ -32,3 +32,7 @@ psycopg[binary]==3.3.10
 PyJWT==2.15.1
 # Lets FastAPI read form uploads (the resume file)
 python-multipart==0.0.34
+
+# ---- Catalog module (BI Paints products, shades, stock) ----
+# Reads the stock statement Excel in app/catalog/importer.py
+openpyxl==3.1.5
