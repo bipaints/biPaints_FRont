@@ -82,10 +82,17 @@ export function getRouteSeo(route: string): SeoData {
       };
     case "/products/paints":
       return {
-        title: t("skeleton.pages.paints.pageTitle"),
-        description: t("skeleton.pages.paints.description"),
+        title: t("skeleton.pages.paints.studioTitle"),
+        description: t("skeleton.pages.paints.studioDescription"),
         path: "/products/paints",
-        image: "/business-decorative.jpg",
+        image: "/journey-vision.jpg",
+      };
+    case "/products/paints/shop":
+      return {
+        title: t("skeleton.pages.paints.shopTitle"),
+        description: t("skeleton.pages.paints.shopDescription"),
+        path: "/products/paints/shop",
+        image: "/business-protective.jpg",
       };
     case "/investors":
       return { title: t("skeleton.pages.investors.pageTitle"), description: t("skeleton.pages.investors.description"), path: "/investors" };
@@ -99,6 +106,18 @@ export function getRouteSeo(route: string): SeoData {
       // HR admin + login: private, never indexed
       return { title: "HR Admin – Careers | BI Group", description: t("seo.homeDescription"), noindex: true };
     default:
+      // Shop product pages (/products/paints/<product>): indexable. The page
+      // sets its own title once the product has loaded. Cart and checkout are noindex.
+      if (route.startsWith("/products/paints/")) {
+        const privatePage = route === "/products/paints/cart" || route === "/products/paints/checkout";
+        return {
+          title: t("skeleton.pages.paints.shopTitle"),
+          description: t("skeleton.pages.paints.shopDescription"),
+          path: route,
+          image: "/business-protective.jpg",
+          noindex: privatePage,
+        };
+      }
       // Unknown URL. Netlify serves the app (status 200) and the home page is
       // shown, so mark it noindex: it is a "soft 404".
       return { title: t("meta.siteTitle"), description: t("seo.homeDescription"), noindex: true };

@@ -12,6 +12,11 @@
  *     description="..."
  *     sections={['Financial Reports', 'Annual Reports']}
  *   />
+ *
+ * Optional `content`: a function that gets the "coming soon" section and
+ * returns what to show under the hero instead (the Paints page shows its
+ * product catalogue, and falls back to the coming-soon section). Pages that
+ * do not pass it look exactly the same as before.
  */
 
 import React, { useEffect } from 'react';
@@ -25,7 +30,9 @@ const BORDER = '1px solid rgba(13,25,48,0.1)';
 // Business pages use a shorter hero: at most half the screen height (and never
 // taller than the default 420px). Other pages keep the default 420px.
 
-export default function UnderDevelopment({ pageTitle, eyebrow, title, description, image, sections = [], compactHero = false }) {
+const showAsIs = (comingSoon) => comingSoon;
+
+export default function UnderDevelopment({ pageTitle, eyebrow, title, description, image, sections = [], compactHero = false, content = showAsIs }) {
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -71,7 +78,8 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
         </div>
       </section>
 
-      {/* Planned sections */}
+      {/* Planned sections (a page may show something else here, see `content`) */}
+      {content(
       <section
         style={{ background: '#f9fafb', borderBottom: BORDER, paddingTop: 'var(--section-y)', paddingBottom: 'var(--section-y)' }}
       >
@@ -119,6 +127,7 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
           </a>
         </div>
       </section>
+      )}
     </>
   );
 }

@@ -19,6 +19,9 @@ from slowapi.errors import RateLimitExceeded
 
 from app.careers import create_tables as create_careers_tables
 from app.careers import router as careers_router
+from app.catalog import create_tables as create_catalog_tables
+from app.catalog import colour_router as catalog_colour_router
+from app.catalog import router as catalog_router
 from app.config import get_settings
 from app.rate_limit import limiter
 from app.routes import subscribe
@@ -129,6 +132,17 @@ try:
     create_careers_tables()
 except Exception:
     logger.exception("Careers: could not create database tables (check CAREERS_DATABASE_URL)")
+
+# ---- Catalog (BI Paints products, Phase 1) -----------------------------------
+# Read-only product API + catalog_ tables (created if missing). Same safety
+# rule as Careers: a database problem is logged, the rest of the API still starts.
+app.include_router(catalog_router)
+# Colour visualiser: shade matching, colour enquiries, their admin pages.
+app.include_router(catalog_colour_router)
+try:
+    create_catalog_tables()
+except Exception:
+    logger.exception("Catalog: could not create database tables (check CATALOG_DATABASE_URL)")
 
 logger.info(
     "BI Paints API started (env=%s, email_provider=%s, auto_reply=%s, origins=%s)",

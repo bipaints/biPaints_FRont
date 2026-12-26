@@ -956,6 +956,13 @@ const en = {
         title: "BI Paints & Color Coating",
         description: "Interior, exterior, and industrial coatings engineered for lasting colour and protection.",
         sections: ["Interior Paints", "Exterior Paints", "Industrial Coatings"],
+        // Shade Studio (/products/paints) — SEO title + description
+        studioTitle: "BI Paints Shade Studio – See a colour on a bucket and a wall | BI Group",
+        studioDescription:
+          "Pick a BI Paints shade and see it instantly on a paint bucket and a room wall. Estimate how much paint you need and enquire about the shade.",
+        shopTitle: "BI Paints Industrial Coatings – Enamels, Epoxy, PU, Primers | BI Group",
+        shopDescription:
+          "Order BI Paints industrial enamels, epoxy and PU coatings, primers and thinners online. Choose shade and pack size and get a quotation.",
       },
       // Business pages (src/components/BusinessPage.tsx), same shape as paints
       modular: {

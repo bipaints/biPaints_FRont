@@ -1,0 +1,236 @@
+/* Colour Enquiries admin (/admin/colour-enquiries). Classes start with "ca-". */
+.ca-root {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: calc(var(--header-height) + 32px) 20px 80px;
+  color: #374151;
+}
+.ca-root h1 {
+  margin: 0;
+  font-family: var(--font-serif, 'PT Serif', serif);
+  font-size: 30px;
+  color: #0f1f3d;
+}
+.ca-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.ca-muted {
+  color: #6b7280;
+  font-size: 13.5px;
+}
+.ca-err {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef3f2;
+  color: #b42318;
+}
+.ca-empty {
+  padding: 28px;
+  border: 1px dashed #d0d5dd;
+  border-radius: 12px;
+  text-align: center;
+  color: #6b7280;
+}
+.ca-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 24px;
+  background: #c8963e;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ca-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ca-btn-sm {
+  min-height: 38px;
+  padding: 0 14px;
+}
+.ca-btn-ghost {
+  background: #fff;
+  color: #0f1f3d;
+  border: 1px solid #d0d5dd;
+}
+.ca-link {
+  border: none;
+  background: none;
+  color: #0f1f3d;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ca-login {
+  display: grid;
+  gap: 14px;
+  max-width: 380px;
+  margin: 40px auto;
+  padding: 28px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 31, 61, 0.1);
+}
+.ca-login label,
+.ca-filters label,
+.ca-settings label,
+.ca-edit label {
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f1f3d;
+}
+.ca-root input,
+.ca-root select,
+.ca-root textarea {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  color: #0f1f3d;
+}
+.ca-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ca-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.ca-tabs button {
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  font-weight: 700;
+  color: #6b7280;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.ca-tabs button[aria-selected='true'] {
+  color: #0f1f3d;
+  border-bottom-color: #c8963e;
+}
+.ca-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.ca-filters label:nth-child(2) {
+  flex: 1;
+  min-width: 220px;
+}
+.ca-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ca-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+.ca-swatch {
+  display: inline-block;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  vertical-align: middle;
+}
+.ca-swatch-sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  margin-right: 6px;
+}
+.ca-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.ca-top strong {
+  color: #0f1f3d;
+}
+.ca-status {
+  margin-left: auto;
+}
+.ca-line {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.ca-line a {
+  color: #0f1f3d;
+}
+.ca-msg {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f5f6f8;
+  font-size: 14px;
+}
+.ca-edit {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .ca-edit { grid-template-columns: 1fr; }
+  .ca-card { grid-template-columns: 44px minmax(0, 1fr); }
+  .ca-card > .ca-swatch { width: 44px; height: 44px; }
+}
+.ca-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 14px;
+}
+.ca-table th,
+.ca-table td {
+  padding: 10px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+.ca-settings {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+}
+.ca-check {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600 !important;
+}
+.ca-check input {
+  min-height: auto;
+  width: 18px;
+  height: 18px;
+}

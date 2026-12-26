@@ -1,0 +1,38 @@
+item_code,product_slug,product_name,category,note
+64807021,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807022,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807023,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807024,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807025,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807026,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807027,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807028,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807030,bi-qd-enamel,BI QD Enamel,QD Enamel,
+64807002,bi-enamel,BI Enamel (Delight / Gloss),Enamel,CHECK: is Delight the brand name of Gloss Enamel?
+94709006,bi-epoxy-paint,BI Epoxy Paint,Epoxy Finish Paint,
+91708040,bi-epoxy-hr-paint,BI Epoxy HR Paint,Epoxy Finish Paint,CHECK name (sheet: EPOXY - HR GULF RED)
+95801001,bi-pu-thane,BI PU Thane,PU Thane,
+95701002,bi-aro-paint,BI ARO Paint,ARO Paint,
+93706005,bi-epoxy-hb-primer,BI Epoxy HB Primer,Epoxy Primer & MIO,
+93706001,bi-epoxy-zp-primer,BI Epoxy ZP Primer,Epoxy Primer & MIO,SKU prefix of sheet row 48 (item code typed as 93716001)
+93716001,bi-epoxy-qd-primer,BI Epoxy QD / ZP Primer,Epoxy Primer & MIO,CHECK: sheet has QD primer and ZP primer under this code
+96402001,bi-epoxy-phenolic-primer,BI Epoxy Phenolic Primer,Epoxy Primer & MIO,
+96403001,bi-epoxy-multi-primer,BI Epoxy Multi Primer,Epoxy Primer & MIO,
+96509001,bi-epoxy-zinc-rich-primer,BI Epoxy Zinc Rich Primer,Epoxy Primer & MIO,
+96509080,bi-epoxy-zinc-rich-primer-80,BI Epoxy Zinc Rich Primer 80% Zinc,Epoxy Primer & MIO,
+94709021,bi-epoxy-mio,BI Epoxy MIO,Epoxy Primer & MIO,
+92307002,bi-mastic,BI Mastic,Epoxy Mastic,
+64807001,bi-metal-primer,BI Metal Primer,Primer (Non-Epoxy),CHECK: sheet has Red Oxide and Zinc Phosphate under one SKU
+64807003,bi-zinc-chromate-primer,BI Zinc Chromate Primer,Primer (Non-Epoxy),
+91738040,bi-hr-aluminium-250,BI HR Aluminium 250 (1 Pack),HR Aluminium / Heat Resistant,
+91738041,bi-hr-aluminium-400-600,BI HR Aluminium 400/600 (1 Pack),HR Aluminium / Heat Resistant,
+94709014,bi-nc-thinner,BI NC Thinner,Thinner,
+94709015,bi-gp-thinner,BI GP Thinner,Thinner,
+94709016,bi-epoxy-thinner,BI Epoxy Thinner,Thinner,
+94709017,bi-polyurethane-thinner,BI Polyurethane Thinner,Thinner,
+94709019,bi-qd-clear-varnish-19,BI QD Transparent Clear Varnish 19,Clear Varnish,
+94709020,bi-qd-clear-varnish-20,BI QD Transparent Clear Varnish 20,Clear Varnish,
+15208020,bi-steel-mark-tech-ink,BI Steel Mark Tech Ink,Marking Ink,
+64807008,bi-silver-paint,BI Silver Paint,Others / Specialty,
+64807005,bi-bituminous-black,BI Bituminous (Coal Tar) Black,Others / Specialty,SKU prefix of sheet row 26 (item code typed as 64817005)
+96405001,bi-turboline-cui,BI Turboline CUI,Others / Specialty,
