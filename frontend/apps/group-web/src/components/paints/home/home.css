@@ -1,0 +1,589 @@
+/*
+ * BI Paints store home — same design language as the rest of bigroups.in:
+ * navy hero (#0f1f3d) with gold eyebrow and white serif heading, then
+ * alternating white / light-grey (#f5f5f5) sections with centred headings.
+ * The paint colour is the only extra colour on the page.
+ */
+.hm-root {
+  --stack-top: var(--header-height);
+}
+.hm-root .ps-devnote {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 70;
+  margin: 0;
+  max-width: 340px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  text-align: left;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* ============================== Sections ============================== */
+.hm-sec {
+  padding: 80px 0 96px;
+  background: #fff;
+}
+.hm-sec-grey {
+  background: #f5f5f5;
+}
+.hm-head {
+  max-width: 760px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+.hm-head .ps-eyebrow {
+  margin-bottom: 12px;
+}
+.hm-head h2 {
+  margin: 0;
+  font-family: var(--font-serif, 'PT Serif', serif);
+  font-size: clamp(28px, 3vw, 32px);
+  line-height: 1.2;
+  font-weight: 700;
+  color: #0f1f3d;
+}
+.hm-head-text {
+  margin: 12px auto 0;
+  max-width: 620px;
+  font-size: var(--fs-body, 15px);
+  line-height: var(--lh-body, 1.7);
+  color: #6b7280;
+}
+.hm-center {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+.hm-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  border: 1px dashed rgba(13, 25, 48, 0.15);
+  border-radius: 12px;
+  color: #6b7280;
+  text-align: center;
+}
+.hm-message strong {
+  color: #0f1f3d;
+}
+.hm-skel {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #eceef1 25%, #f5f6f8 50%, #eceef1 75%);
+  background-size: 200% 100%;
+  animation: pc-shimmer 1.4s infinite;
+}
+.hm-anchor {
+  scroll-margin-top: var(--header-height);
+}
+
+/* ================================ Hero ================================ */
+.hm-hero {
+  position: relative;
+  z-index: 1;
+  overflow-x: clip;
+  padding: calc(var(--header-height) + 56px) 0 150px;
+  background: linear-gradient(160deg, #0f1f3d 0%, #142a52 60%, #0f1f3d 100%);
+  color: #fff;
+}
+/* A glow in the current paint colour, top right */
+.hm-hero-glow {
+  position: absolute;
+  right: -15%;
+  top: 0;
+  width: 75%;
+  height: 100%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hero) 38%, transparent), transparent);
+  opacity: 0.55;
+  transition: background 600ms ease;
+  pointer-events: none;
+}
+/* Soft spotlight behind the bucket */
+.hm-hero-spot {
+  position: absolute;
+  right: 6%;
+  top: 18%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.16), transparent);
+  pointer-events: none;
+}
+.hm-hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+.hm-hero-grid > * {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .hm-hero-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+.hm-hero .ps-eyebrow {
+  color: #c8963e;
+}
+.hm-hero-text h1 {
+  margin: 8px 0 20px;
+  font-family: var(--font-serif, 'PT Serif', serif);
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.08;
+  font-weight: 700;
+  color: #fff;
+}
+.hm-highlight {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.12em;
+}
+.hm-stroke {
+  position: absolute;
+  left: -6%;
+  top: 14%;
+  width: 112%;
+  height: 84%;
+  z-index: 0;
+  transform-origin: left center;
+  animation: hm-stroke-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+@keyframes hm-stroke-in {
+  from { transform: scaleX(0.05); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+.hm-highlight-word {
+  position: relative;
+  z-index: 1;
+  transition: color 300ms ease;
+}
+.hm-lead {
+  margin: 0 0 28px;
+  max-width: 540px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.8);
+}
+.hm-search {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  max-width: 540px;
+  padding: 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.6);
+}
+.hm-search > svg {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+}
+.hm-search input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 10px 0 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 16px;
+  color: #0f1f3d;
+}
+.hm-search input:focus {
+  outline: none;
+}
+.hm-search:focus-within {
+  box-shadow: 0 0 0 3px rgba(200, 150, 62, 0.5);
+}
+.hm-search .ps-btn {
+  min-height: 46px;
+}
+.hm-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.hm-btn-light {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+.hm-btn-light:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #fff;
+}
+.hm-hero-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hm-bucket {
+  width: min(100%, 500px);
+  height: auto;
+  aspect-ratio: 420 / 480;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35));
+}
+.hm-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+}
+.hm-now strong {
+  color: #fff;
+}
+.hm-now .ps-code {
+  color: rgba(255, 255, 255, 0.65);
+}
+/* Floating paint chips */
+.hm-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hm-chip {
+  position: absolute;
+  animation: hm-bob 5s ease-in-out infinite alternate;
+}
+.hm-chip button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px 6px 6px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f1f3d;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+.hm-chip button:hover {
+  transform: translateY(-2px);
+}
+.hm-chip button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #c8963e, 0 14px 28px -14px rgba(0, 0, 0, 0.6);
+}
+.hm-chip-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.hm-chip-0 { left: 2%; top: 10%; animation-delay: 0s; }
+.hm-chip-1 { right: 2%; top: 6%; animation-delay: -1.2s; }
+.hm-chip-2 { left: 0; top: 52%; animation-delay: -2.4s; }
+.hm-chip-3 { right: 0; top: 46%; animation-delay: -3.1s; }
+.hm-chip-4 { right: 10%; top: 78%; animation-delay: -0.6s; }
+@keyframes hm-bob {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(8px); }
+}
+@media (max-width: 639px) {
+  .hm-chip-2, .hm-chip-3, .hm-chip-4 { display: none; }
+  .hm-hero { padding-top: calc(var(--header-height) + 32px); }
+  .hm-search .ps-btn { padding: 0 16px; }
+}
+/* Flowing paint along the bottom of the hero */
+.hm-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  pointer-events: none;
+}
+.hm-wave svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+}
+.hm-wave-back {
+  animation: hm-flow 16s linear infinite;
+  bottom: 12px !important;
+}
+.hm-wave-front {
+  animation: hm-flow 10s linear infinite reverse;
+}
+@keyframes hm-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.hm-drip {
+  position: absolute;
+  bottom: -26px;
+  width: 14px;
+  height: 34px;
+  border-radius: 0 0 10px 10px;
+  transform-origin: top;
+  animation: hm-drip 4.5s ease-in-out infinite;
+  transition: background-color 300ms ease;
+}
+@keyframes hm-drip {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1.15); }
+}
+
+/* ============================ Visualiser ============================ */
+.hm-studio-sec {
+  padding-top: 88px;
+}
+.hm-studio-sec .hm-head {
+  margin-bottom: 24px;
+}
+.hm-root .ps-studio {
+  padding: 0 0 8px;
+  background: transparent;
+}
+@media (max-width: 1023px) {
+  .hm-root .ps-preview {
+    top: var(--header-height);
+  }
+}
+@media (min-width: 1024px) {
+  .hm-root .ps-preview {
+    top: calc(var(--header-height) + 20px);
+  }
+}
+
+/* ============================ Categories ============================ */
+.hm-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .hm-cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+}
+@media (min-width: 1200px) {
+  .hm-cat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.hm-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  padding: 0 0 16px;
+  overflow: hidden;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 16px rgba(0, 0, 0, 0.04);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 250ms ease;
+}
+.hm-cat:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 30px -12px rgba(15, 31, 61, 0.2);
+}
+.hm-cat-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 128px;
+  margin-bottom: 14px;
+  background: color-mix(in srgb, var(--cat) 8%, #fff);
+}
+.hm-cat-swash {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 80%;
+  transform-origin: bottom;
+  transition: transform 400ms ease;
+}
+.hm-cat:hover .hm-cat-swash {
+  transform: scaleY(1.2);
+}
+.hm-cat-pack {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 92px;
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.16));
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hm-cat:hover .hm-cat-pack {
+  transform: translateX(-50%) translateY(-6px) rotate(-3deg);
+}
+.hm-cat-name {
+  padding: 0 16px;
+  font-family: var(--font-serif, 'PT Serif', serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0f1f3d;
+}
+.hm-cat-count {
+  padding: 4px 16px 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* ============================ Featured ============================ */
+.hm-feat.pc-root {
+  background: transparent;
+  padding-bottom: 0;
+}
+.hm-feat-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+@media (min-width: 1024px) {
+  .hm-feat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.hm-feat-item {
+  display: flex;
+}
+.hm-feat-item > .pc-card {
+  flex: 1;
+}
+
+/* ============================ Calculator ============================ */
+.hm-calc .ps-section {
+  padding-top: 80px;
+  background: #f5f5f5;
+}
+.hm-calc .ps-section-head {
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+/* ============================ How to order ============================ */
+.hm-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .hm-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .hm-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+}
+.hm-steps li {
+  padding: 32px 28px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 16px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(13, 25, 48, 0.06);
+}
+.hm-step-blob {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 18px;
+  border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+  background: color-mix(in srgb, var(--blob) 20%, #fff);
+  color: #0f1f3d;
+  transition: background-color 300ms ease;
+  animation: hm-blob 8s ease-in-out infinite alternate;
+}
+@keyframes hm-blob {
+  from { border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%; }
+  to { border-radius: 58% 42% 55% 45% / 42% 58% 42% 58%; }
+}
+.hm-step-no {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #c8963e;
+}
+.hm-steps h3 {
+  margin: 6px 0 8px;
+  font-family: var(--font-serif, 'PT Serif', serif);
+  font-size: 19px;
+  color: #0f1f3d;
+}
+.hm-steps p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ============================ Enquiry + FAQ ============================ */
+.hm-enquiry .ps-section {
+  background: #f5f5f5;
+}
+.hm-contact-facts {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+}
+.hm-contact-facts li::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 10px 2px 0;
+  border-radius: 50%;
+  background: #c8963e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-stroke, .hm-chip, .hm-wave-back, .hm-wave-front, .hm-drip, .hm-step-blob {
+    animation: none !important;
+  }
+}
+/* The section heading already names the visualiser */
+.hm-root .ps-preview-top > div:first-child {
+  display: none;
+}
+.hm-root .ps-preview-top {
+  justify-content: center;
+}
+@media (min-width: 1024px) {
+  .hm-root .ps-preview-top { justify-content: flex-start; }
+}
+/* White heading on the navy hero (must beat `.ps-root h1`) */
+.hm-root .hm-hero-text h1 {
+  color: #fff;
+}
+/* Whole headline white; the paint stroke sits under "colour" like a highlighter,
+   so the white word stays readable on every shade (even white ones). */
+.hm-root .hm-highlight-word {
+  color: #fff;
+}
+.hm-root .hm-stroke {
+  top: 58%;
+  height: 46%;
+}

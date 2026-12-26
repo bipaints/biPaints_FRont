@@ -24,6 +24,7 @@ import {
   type FieldError,
   type SubscribePayload,
 } from "../lib/subscribeApi";
+import { PREFILL_EVENT, type ContactPrefill } from "../lib/contactPrefill";
 
 // ---- Types -----------------------------------------------------------------
 
@@ -148,6 +149,19 @@ export default function ContactForm({ className = "" }: { className?: string }) 
   // so it is ready by the time the visitor presses "Send".
   useEffect(() => {
     warmUpApi();
+  }, []);
+
+  // Other pages can fill in the topic + message (e.g. "Request a quote" on
+  // the Paints page) — see src/lib/contactPrefill.ts.
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const { enquiryType, message } = (e as CustomEvent<ContactPrefill>).detail;
+      setForm((f) => ({ ...f, enquiryType, position: undefined, message }));
+      setErrors((errs) => ({ ...errs, enquiryType: undefined, message: undefined }));
+      setStatus("idle");
+    };
+    window.addEventListener(PREFILL_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
   }, []);
 
   const industryLabels = t("footer.newsletter.industries");

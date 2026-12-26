@@ -24,6 +24,7 @@ import Newsroom from './pages/Newsroom';
 import ECommerce from './pages/ECommerce';
 import Careers from './pages/Careers';
 import AdminCareers from './pages/AdminCareers';
+import AdminColourEnquiries from './pages/AdminColourEnquiries';
 import BusinessPage from './components/BusinessPage';
 import { BUSINESS_PAGES } from './data/businessData';
 import Seo from './components/Seo';
@@ -51,6 +52,7 @@ const PAGE_ROUTES: Record<string, ComponentType | undefined> = {
   '/ecommerce': ECommerce,
   '/careers': Careers,
   '/admin/careers': AdminCareers, // HR admin page (not in the menu, login required)
+  '/admin/colour-enquiries': AdminColourEnquiries, // colour enquiries admin (same login)
 };
 
 /**
@@ -267,7 +269,8 @@ function App() {
   const isWhereWeArePage = currentRoute === '/where-we-are';
   const isAchievementsPage = currentRoute === '/about/achievements';
   const isSustainabilityPage = currentRoute === '/sustainability';
-  const RoutePage = PAGE_ROUTES[currentRoute];
+  // The BI Paints shop has its own sub-pages (/products/paints/<product>, /cart, /checkout).
+  const RoutePage = PAGE_ROUTES[currentRoute] ?? (currentRoute.startsWith('/products/paints/') ? Paints : undefined);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0f1f3d]">
