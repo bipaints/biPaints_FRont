@@ -854,6 +854,7 @@ const en = {
     grid: {
       eyebrow: "Six Business Verticals",
       heading: "Built across industries",
+      description: "Select a business to see its products and services.",
       cta: "Explore More",
     },
     featured: {
@@ -875,11 +876,48 @@ const en = {
       cta: "Explore Our Businesses",
       secondaryCta: "Get in Touch",
     },
+    // ---- Classic page (Dec 2026): BI Paints feature, steps (+ directory labels) ----
+    paintsFeature: {
+      eyebrow: "Our Flagship Business",
+      heading: "BI Paints — see the colour before you paint",
+      description:
+        "Decorative paints for homes, and enamels, epoxy and PU coatings, primers and thinners for industry. Pick a shade below and watch it roll onto the wall.",
+      ctaShop: "Shop paints & coatings",
+      ctaVisualiser: "Try the colour visualiser",
+      nowPainting: "Now painting",
+      pickLabel: "Pick a shade",
+    },
+    directory: {
+      eyebrow: "All Our Businesses",
+      heading: "Everything BI Group does, in one place",
+      description: "Each card tells you what the business does, who it is for and what you can get from it.",
+      bestForLabel: "Best for",
+      offersLabel: "What you get",
+      cta: "Explore",
+      help: {
+        title: "Not sure which business you need?",
+        text: "Tell us what you are planning. Our team will guide you to the right BI business.",
+        cta: "Talk to us",
+      },
+    },
+    steps: {
+      eyebrow: "How It Works",
+      heading: "Getting started is simple",
+      items: [
+        { title: "Choose what you need", text: "Pick a business above, or tell us your requirement if you are not sure." },
+        { title: "Talk to our team", text: "Send an enquiry or call us. We reply by phone or e-mail with the right options." },
+        { title: "Get the right solution", text: "Receive the products, design or service from the BI business that fits you best." },
+      ],
+    },
     items: [
       {
         name: "BI Paints",
         industry: "Paints & Coatings",
         cardAlt: "Stacks of BI PAINTS branded paint buckets in a warehouse",
+        tileAlt: "BI PAINTS buckets stacked on pallets in the warehouse",
+        need: "Paint my home or project",
+        bestFor: "Homeowners, painters, builders and industry",
+        highlights: ["Interior & exterior paints", "Industrial & protective coatings", "Shade guidance & colour matching"],
         featureAlt: "BI PAINTS product range in a bright living room",
         summary:
           "Interior, exterior and protective coatings that bring colour, finish and lasting protection to every surface.",
@@ -890,7 +928,11 @@ const en = {
         name: "BI Modular / Interiors",
         industry: "Modular Kitchens & Interiors",
         cardAlt: "Bright modern modular kitchen with white cabinetry",
-        featureAlt: "Bright contemporary living room with modern furniture",
+        tileAlt: "Navy blue modular kitchen with brass pendant lights and a white island",
+        need: "Design a kitchen or wardrobe",
+        bestFor: "Homeowners, builders and interior designers",
+        highlights: ["Modular kitchens", "Wardrobes & storage", "Complete interior solutions"],
+        featureAlt: "Bedroom with a navy and oak modular wardrobe, one door open",
         summary:
           "Modular kitchens, wardrobes and interior solutions that combine thoughtful design with everyday convenience.",
         description:
@@ -900,7 +942,11 @@ const en = {
         name: "BI Electronics",
         industry: "Electronics & Technology",
         cardAlt: "Close-up of gold circuit tracks on a printed circuit board",
-        featureAlt: "Technician assembling an electronic circuit board",
+        tileAlt: "Macro of a circuit board with gold traces and a microchip",
+        need: "Buy an AC or home appliances",
+        bestFor: "Homes, offices and industry",
+        highlights: ["Electronic components", "Air conditioning & home appliances", "Smart technology solutions"],
+        featureAlt: "Living room with a wall-mounted split air conditioner and a smart TV",
         summary:
           "Electronic components, home appliances and smart technology solutions for modern living and industry.",
         description:
@@ -910,7 +956,11 @@ const en = {
         name: "BI Agriculture",
         industry: "Agriculture & Farming",
         cardAlt: "Rows of healthy plants growing inside a greenhouse",
-        featureAlt: "Farmers working in green paddy fields",
+        tileAlt: "Green farmland at golden hour with a farmer walking along a path",
+        need: "Grow better crops",
+        bestFor: "Farmers and agri-businesses",
+        highlights: ["Modern cultivation practices", "Farming support", "Sustainable growth"],
+        featureAlt: "Farmer checking capsicum plants inside a polyhouse",
         summary:
           "Agricultural solutions and modern farming practices designed to support productivity and sustainable growth.",
         description:
@@ -920,7 +970,11 @@ const en = {
         name: "BI Homeopathic",
         industry: "Homeopathic Products",
         cardAlt: "Homeopathic globules beside a small amber bottle and fresh flowers",
-        featureAlt: "Collection of labelled homeopathic remedy vials",
+        tileAlt: "Glass vials of homeopathic globules with dropper bottles and calendula flowers",
+        need: "Homeopathic care for my family",
+        bestFor: "Families and clinics",
+        highlights: ["Carefully prepared remedies", "Quality-checked ingredients", "Trustworthy family packaging"],
+        featureAlt: "Homeopathic globules being poured into a small glass vial",
         summary:
           "Homeopathic products prepared and packaged with a focus on quality, care and trust.",
         description:
@@ -930,7 +984,11 @@ const en = {
         name: "BI Engineering",
         industry: "Engineering & Industrial",
         cardAlt: "Stainless steel industrial process plant with pumps and piping",
-        featureAlt: "Engineer working on an industrial automation system",
+        tileAlt: "Welder joining a steel beam in a fabrication hall, sparks flying",
+        need: "Build or fabricate for industry",
+        bestFor: "Factories and infrastructure projects",
+        highlights: ["Fabrication", "Manufacturing support", "Infrastructure projects"],
+        featureAlt: "Stainless steel tanks, pipelines and a pump in a process plant",
         summary:
           "Engineering services and industrial solutions built on precision, capability and reliability.",
         description:
