@@ -6,15 +6,15 @@
 
 import { useId, useMemo, useState } from 'react';
 import { DEFAULT_COVERAGE_SQFT_PER_L } from './content';
-import { PACK_SIZES } from './shades';
 
 type Unit = 'sqft' | 'sqm';
 const SQFT_PER_SQM = 10.7639;
 
 /** Cheapest-in-waste pack mix for `litres` (whole litres). */
-export function suggestPacks(litres: number, packSizes: readonly number[] = PACK_SIZES): { size: number; count: number }[] {
+export function suggestPacks(litres: number, packSizes: readonly number[]): { size: number; count: number }[] {
   const need = Math.max(1, Math.ceil(litres));
   const sizes = [...new Set(packSizes)].filter((s) => s > 0).sort((a, b) => b - a); // e.g. 25, 20, 5
+  if (sizes.length === 0) return []; // pack sizes not loaded (yet): suggest nothing rather than fake sizes
   const limit = need + Math.max(...sizes);
   // best[v] = fewest packs that make exactly v litres
   const best: number[] = Array(limit + 1).fill(Infinity);
@@ -43,7 +43,8 @@ interface CalcProps {
   onAddPacks?: (packs: { size: number; count: number }[]) => void;
 }
 
-export default function PaintCalculator({ shadeLabel, packSizes = PACK_SIZES, onAddPacks }: CalcProps) {
+// packSizes: the REAL pack sizes sold in the shop (from the catalogue API), e.g. [5, 20, 25].
+export default function PaintCalculator({ shadeLabel, packSizes = [], onAddPacks }: CalcProps) {
   const [addedMsg, setAddedMsg] = useState('');
   const uid = useId();
   const [unit, setUnit] = useState<Unit>('sqft');
@@ -138,17 +139,23 @@ export default function PaintCalculator({ shadeLabel, packSizes = PACK_SIZES, on
                 <p className="ps-calc-sub">
                   {a} {unitLabel} × {coats} {coats === 1 ? 'coat' : 'coats'} ÷ {c} {unitLabel}/L{extra ? ' + 10%' : ''}
                 </p>
-                <h3>Suggested packs</h3>
-                <ul className="ps-packs-list">
-                  {result.packs.map((p) => (
-                    <li key={p.size}><strong>{p.count} ×</strong> {p.size} L</li>
-                  ))}
-                </ul>
-                <p className="ps-calc-sub">
-                  Total {result.packs.reduce((n, p) => n + p.size * p.count, 0)} L in packs.
-                  This is an estimate. Ask our team to confirm before buying.
-                </p>
-                {onAddPacks && (
+                {result.packs.length > 0 ? (
+                  <>
+                    <h3>Suggested packs</h3>
+                    <ul className="ps-packs-list">
+                      {result.packs.map((p) => (
+                        <li key={p.size}><strong>{p.count} ×</strong> {p.size} L</li>
+                      ))}
+                    </ul>
+                    <p className="ps-calc-sub">
+                      Total {result.packs.reduce((n, p) => n + p.size * p.count, 0)} L in packs.
+                      This is an estimate. Ask our team to confirm before buying.
+                    </p>
+                  </>
+                ) : (
+                  <p className="ps-calc-sub">This is an estimate. Ask our team which pack sizes suit your job.</p>
+                )}
+                {onAddPacks && result.packs.length > 0 && (
                   <>
                     <button type="button" className="ps-btn ps-btn-primary ps-btn-block pl-calc-add"
                       onClick={() => { onAddPacks(result.packs); setAddedMsg('Packs added to your cart.'); }}>

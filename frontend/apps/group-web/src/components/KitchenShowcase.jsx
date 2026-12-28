@@ -5,6 +5,7 @@ import ScrollRevealImage from "./ScrollRevealImage";
 import { passThroughVariants, TypingReveal } from "./TypingReveal";
 import { fadeUp, hoverScaleButton, hoverTransition, staggerContainer, tapScaleButton, viewportOnce } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
+import { BUSINESS_ROUTES } from "../data/businessData";
 
 // Figma: section.personalise-kitchen, node 3900:347
 export default function KitchenShowcase() {
@@ -52,7 +53,7 @@ export default function KitchenShowcase() {
 
             <motion.div whileHover={{ ...hoverScaleButton, transition: hoverTransition }} whileTap={{ ...tapScaleButton, transition: hoverTransition }}>
               <a
-                href="/products"
+                href={BUSINESS_ROUTES.modular}
                 className="group inline-flex items-center rounded-full cursor-pointer"
                 style={{ gap: 10, padding: "12px 24px", border: "1.5px solid #1b1b2f" }}
               >

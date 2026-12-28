@@ -113,10 +113,10 @@ function GoldButton({ href, children }) {
   return (
     <motion.div className="inline-flex" whileHover={{ ...hoverScaleButton, transition: hoverTransition }} whileTap={{ ...tapScaleButton, transition: hoverTransition }}>
       <a href={href} className="inline-flex items-center" style={{ gap: 10, background: GOLD, padding: 'var(--btn-pad)', borderRadius: 24 }}>
-        <span className="font-inter" style={{ fontWeight: 700, fontSize: 14, letterSpacing: '1px', color: '#ffffff' }}>
+        <span className="font-inter" style={{ fontWeight: 700, fontSize: 14, letterSpacing: '1px', color: INK }}>
           {children}
         </span>
-        <ArrowRight size={16} color="#ffffff" />
+        <ArrowRight size={16} color={INK} />
       </a>
     </motion.div>
   );

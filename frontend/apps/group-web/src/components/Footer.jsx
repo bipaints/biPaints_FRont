@@ -5,16 +5,18 @@ import { fadeUp, staggerContainer, viewportOnce } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
 import ContactForm from "./ContactForm";
 import BrandText from "../i18n/BrandText";
+import { BUSINESS_ROUTES } from "../data/businessData";
 
 // Link/label text lives in src/locales (footer.*), paired by index
 
+// The six BI businesses (labels: footer.businessLinks, same order)
 const BUSINESS_LINKS = [
-  { label: "Paints & Coatings", href: "/products/paints" },
-  { label: "Modular Interiors", href: "/products/modular" },
-  { label: "Engineering Services", href: "/products/engineering" },
-  { label: "Industrial Solutions", href: "/products" },
-  // There is no /solutions page; the solutions are described on What We Do
-  { label: "End to End Solutions", href: "/what-we-do" },
+  { label: "BI Paints", href: BUSINESS_ROUTES.paints },
+  { label: "BI Modular / Interiors", href: BUSINESS_ROUTES.modular },
+  { label: "BI Electronics", href: BUSINESS_ROUTES.electronics },
+  { label: "BI Agriculture", href: BUSINESS_ROUTES.agriculture },
+  { label: "BI Homeopathic", href: BUSINESS_ROUTES.homeopathy },
+  { label: "BI Engineering", href: BUSINESS_ROUTES.engineering },
 ];
 
 const QUICK_LINKS = [
@@ -27,8 +29,8 @@ const QUICK_LINKS = [
   { label: "News & Insights", href: "/newsroom" },
   // "Trusted Partners" section on the home page
   { label: "Partners", href: "#partners" },
-  // The contact form is in this footer (id="contact") on every page: scroll, no reload
-  { label: "Contact Us", href: "#contact" },
+  // The Contact page (phone, e-mail, address). The message form stays in this footer (id="contact").
+  { label: "Contact Us", href: "/contact" },
 ];
 
 const CONTACT_ITEMS = [
@@ -65,7 +67,8 @@ const SvgLinkedin = () => (
 );
 
 // Profile URLs taken from bipaints.com (also listed as "sameAs" in index.html).
-// TODO: Instagram has no real profile URL yet (it is "#" on bipaints.com too).
+// TODO: Instagram has no real profile URL yet. Put it in href below; until then
+// (href "#") the icon is hidden instead of linking nowhere.
 const SOCIALS = [
   { icon: SvgFacebook, href: "https://www.facebook.com/people/Bipaints/100095236702714/", label: "Facebook" },
   { icon: SvgInstagram, href: "#", label: "Instagram" },
@@ -119,7 +122,7 @@ export default function Footer() {
             <div className="flex flex-col" style={{ gap: 12 }}>
               <p style={{ fontWeight: 600, fontSize: 13, color: "#0f1f3d" }}>{t("footer.followUs")}</p>
               <div className="flex items-center" style={{ gap: 12 }}>
-                {SOCIALS.map(({ icon: Icon, href, label }) => (
+                {SOCIALS.filter((s) => s.href !== "#").map(({ icon: Icon, href, label }) => (
                   <a
                     key={label}
                     href={href}
@@ -178,7 +181,7 @@ export default function Footer() {
                       className="flex items-center justify-center shrink-0"
                       style={{ width: 28, height: 28, borderRadius: 14, background: "#c8963e" }}
                     >
-                      <Icon size={14} className="text-white" />
+                      <Icon size={14} className="text-[#0f1f3d]" />
                     </span>
                     <div className="flex flex-col" style={{ gap: 2 }}>
                       <p style={{ fontWeight: 700, fontSize: 13, color: "#0f1f3d" }}>{label}</p>
@@ -203,7 +206,7 @@ export default function Footer() {
       {/* section.copyright (2276:629): bg #f5f3ee, px-312 py-20, text 13px */}
       <div style={{ borderTop: "1px solid #f4f7fb", background: "#f4f7fb" }}>
         <div className="flex flex-col sm:flex-row items-center justify-between px-6 sm:px-10 lg:px-35" style={{ paddingTop: 20, paddingBottom: 20, gap: 12 }}>
-          <p style={{ fontSize: 13, color: "#777" }}>{t("footer.copyright")}</p>
+          <p style={{ fontSize: 13, color: "#5f6672" }}>{t("footer.copyright")}</p>
           <div className="flex flex-wrap items-center justify-center" style={{ columnGap: 32, rowGap: 4 }}>
             {BOTTOM_LINKS.map((item, i) => (
               <a key={item.label} href={item.href} className="hover:text-brand cursor-pointer" style={{ fontSize: 13, color: item.accent ? "#1a5276" : "#555", transition: "color 0.2s ease-in-out" }}>

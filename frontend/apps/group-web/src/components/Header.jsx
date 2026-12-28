@@ -1,11 +1,43 @@
 import React, { Fragment, useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronDown, ChevronRight, ArrowRight, ExternalLink, Search, UserRound } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, ArrowRight, ExternalLink, Search, ShoppingCart, UserRound } from "lucide-react";
 import { EASE_OUT } from "../lib/motion";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 import BrandText from "../i18n/BrandText";
 import { BUSINESS_ROUTES } from "../data/businessData";
+// Shared cart (saved in the browser). Used for the header cart icon on every page.
+import { useCart } from "./paints/shop/cart";
+import { CART_PATH, linkTo, navigate, SHOP_LIST } from "./paints/shop/navigation";
+import { listMemory } from "./paints/shop/listMemory";
+
+/** Cart icon with the number of items, shown in the header on every page. */
+function CartLink({ onClick }) {
+  const { t } = useLanguage();
+  const count = useCart().length;
+  const label = count ? t("nav.cartWithCount", { count }) : t("nav.cart");
+  return (
+    <a
+      href={CART_PATH}
+      onClick={(e) => { onClick?.(); linkTo(CART_PATH)(e); }}
+      aria-label={label}
+      title={label}
+      className="relative flex items-center text-black hover:text-brand"
+      style={{ transition: "color 0.2s ease-in-out" }}
+    >
+      <ShoppingCart size={20} aria-hidden="true" />
+      {count > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute font-inter flex items-center justify-center"
+          style={{ top: -8, right: -10, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, background: "#c8963e", color: "#0f1f3d", fontSize: 11, fontWeight: 800 }}
+        >
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+    </a>
+  );
+}
 
 const ABOUT_LINKS = [
   { label: "Overview", href: "/about" }, // same as "Overview" in the desktop mega menu
@@ -59,24 +91,24 @@ const BUSINESS_LINKS = [
 const BUSINESS_MEGA_COLUMNS = [
   [
     {
-      category: "BI Paints & Color Coating",
+      category: "BI Paints",
       href: "/products/paints",
       links: ["Interior Paints", "Exterior Paints", "Industrial Coatings", "Wood Finishes", "Waterproofing Solutions"],
     },
     {
-      category: "BI Painting Solution",
+      category: "BI Paints – Painting Services",
       href: "/products/paints",
       links: ["Residential Painting", "Commercial Projects", "Texture & Decorative"],
     },
   ],
   [
     {
-      category: "BI Modular Kitchen",
+      category: "BI Modular / Interiors",
       href: BUSINESS_ROUTES.modular,
       links: ["L-Shape Kitchen", "U-Shape Kitchen", "Island Kitchen", "Wardrobe Solutions", "Storage Systems"],
     },
     {
-      category: "BI Air Conditioner",
+      category: "BI Electronics – Air Conditioners",
       href: BUSINESS_ROUTES.electronics,
       links: ["Split AC", "Window AC", "Commercial HVAC"],
     },
@@ -88,7 +120,7 @@ const BUSINESS_MEGA_COLUMNS = [
       links: ["Crop Protection", "Seeds & Fertilizers", "Farm Equipment", "Agri Logistics"],
     },
     {
-      category: "BI Homeopathy",
+      category: "BI Homeopathic",
       href: BUSINESS_ROUTES.homeopathy,
       links: ["Clinical Care", "Wellness Products", "Research & Development"],
     },
@@ -507,12 +539,25 @@ export default function Header({ currentRoute = "/" }) {
                   style={{ transformOrigin: "right", width: 180 }}
                   className="mr-2 overflow-hidden"
                 >
-                  <input
-                    type="text"
-                    placeholder={t("nav.searchPlaceholder")}
-                    autoFocus
-                    className="w-full bg-cream rounded-full px-4 py-2 text-small text-ink-dark outline-none"
-                  />
+                  <form
+                    role="search"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const q = new FormData(e.currentTarget).get("q")?.toString().trim() ?? "";
+                      Object.assign(listMemory, { query: q, category: "", focusSearch: !q });
+                      setSearchOpen(false);
+                      navigate(SHOP_LIST);
+                    }}
+                  >
+                    <input
+                      type="search"
+                      name="q"
+                      aria-label={t("nav.searchPlaceholder")}
+                      placeholder={t("nav.searchPlaceholder")}
+                      autoFocus
+                      className="w-full bg-cream rounded-full px-4 py-2 text-small text-ink-dark outline-none"
+                    />
+                  </form>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -526,6 +571,8 @@ export default function Header({ currentRoute = "/" }) {
             </button>
           </div>
 
+          {/* Cart (count of items) */}
+          <CartLink onClick={closeDropdown} />
           {/* HR Login (Careers admin) — small icon, the label shows on hover */}
           <a
             href="/admin/careers"
@@ -550,6 +597,8 @@ export default function Header({ currentRoute = "/" }) {
             style={{ height: 30, width: "auto" }}
           />
         </a>
+        <div className="flex items-center" style={{ gap: 14 }}>
+        <CartLink onClick={() => { closeDropdown(); setMobileOpen(false); }} />
         <button
           aria-label={t("nav.toggleMenu")}
           onClick={() => setMobileOpen((v) => !v)}
@@ -569,6 +618,7 @@ export default function Header({ currentRoute = "/" }) {
             </motion.span>
           </AnimatePresence>
         </button>
+        </div>
       </div>
 
       {/* ── Mobile Menu Panel ── */}

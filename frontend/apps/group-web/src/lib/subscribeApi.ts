@@ -16,9 +16,11 @@
  */
 export const ENQUIRY_TYPES = [
   "Paints & Coatings",
-  "Wellness",
-  "Fashion & Lifestyle",
-  "Modular Kitchens",
+  "Modular & Interiors",
+  "Electronics & Appliances",
+  "Agriculture",
+  "Homeopathic",
+  "Engineering",
   "Career",
   "Other",
 ] as const;

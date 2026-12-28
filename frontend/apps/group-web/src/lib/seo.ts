@@ -38,7 +38,6 @@ export function getRouteSeo(route: string): SeoData {
 
   switch (route) {
     case "/":
-    case "/contact": // same page as home, scrolled to the contact form
       return { title: t("meta.siteTitle"), description: t("seo.homeDescription"), path: "/" };
     case "/about":
       return { title: t("about.pageTitle"), description: t("about.company.lead"), path: "/about", image: "/about-hero-2.jpg" };
@@ -99,7 +98,15 @@ export function getRouteSeo(route: string): SeoData {
     case "/newsroom":
       return { title: t("skeleton.pages.newsroom.pageTitle"), description: t("skeleton.pages.newsroom.description"), path: "/newsroom" };
     case "/ecommerce":
-      return { title: t("skeleton.pages.ecommerce.pageTitle"), description: t("skeleton.pages.ecommerce.description"), path: "/ecommerce" };
+      return { title: t("skeleton.pages.ecommerce.pageTitle"), description: t("skeleton.pages.ecommerce.description"), path: "/ecommerce", image: "/businesses/paints-feature-bi-paints-range.jpg" };
+    case "/contact":
+      return { title: t("contactPage.pageTitle"), description: t("contactPage.description"), path: "/contact" };
+    case "/privacy":
+    case "/accessibility":
+    case "/cookie-policy":
+    case "/human-rights":
+      // Legal pages are not written yet: the page says so, and it is not indexed.
+      return { title: t("meta.siteTitle"), description: t("seo.homeDescription"), noindex: true };
     case "/careers":
       return { title: t("careers.pageTitle"), description: t("careers.heroDesc"), path: "/careers", image: "/career-hero.jpg" };
     case "/admin/careers":
@@ -118,8 +125,8 @@ export function getRouteSeo(route: string): SeoData {
           noindex: privatePage,
         };
       }
-      // Unknown URL. Netlify serves the app (status 200) and the home page is
-      // shown, so mark it noindex: it is a "soft 404".
-      return { title: t("meta.siteTitle"), description: t("seo.homeDescription"), noindex: true };
+      // Unknown URL: the app shows its "Page not found" page. Netlify still answers
+      // with status 200 (single-page app), so mark it noindex.
+      return { title: t("notFound.pageTitle"), description: t("notFound.text"), noindex: true };
   }
 }

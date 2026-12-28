@@ -123,7 +123,7 @@ function FoundationHero() {
           >
             <span
               className="font-inter"
-              style={{ fontWeight: 700, fontSize: 14, letterSpacing: '1px', color: '#ffffff' }}
+              style={{ fontWeight: 700, fontSize: 14, letterSpacing: '1px', color: '#0f1f3d' }}
             >
               {t('foundation.hero.cta')}
             </span>

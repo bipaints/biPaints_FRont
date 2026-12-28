@@ -214,3 +214,57 @@ export async function sendShadeEnquiry(payload: ShadeEnquiryPayload): Promise<Qu
   if (res.status === 404) throw new QuoteError('This form is not available yet. Please call us instead.', 404);
   throw new QuoteError('Something went wrong on our side. Please try again, or call us.', res.status);
 }
+
+// ===========================================================================
+// BULK / B2B QUOTE (/ecommerce "Request a bulk quote", any of the six businesses)
+// ===========================================================================
+
+/** Business keys accepted by POST /api/v1/bulk-quotes (same as BUSINESS_ROUTES keys). */
+export type BulkBusinessKey = 'paints' | 'modular' | 'electronics' | 'agriculture' | 'homeopathy' | 'engineering';
+
+export interface BulkQuotePayload {
+  company: string;
+  gstin: string | null;
+  business: BulkBusinessKey;
+  requirement: string;
+  quantity: string;
+  name: string;
+  city: string;
+  phone: string;
+  email: string;
+  website: string; // honeypot, always ""
+}
+
+export async function sendBulkQuote(payload: BulkQuotePayload): Promise<QuoteRequestResult> {
+  const network = 'Could not reach the server. Please check your internet connection and try again.';
+  if (!API_URL) throw new QuoteError(network, 0);
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/v1/bulk-quotes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+  } catch {
+    throw new QuoteError(network, 0);
+  } finally {
+    window.clearTimeout(timer);
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) return data as QuoteRequestResult;
+
+  if (res.status === 422 && Array.isArray(data.errors)) {
+    const fields: Record<string, string> = {};
+    for (const err of data.errors) fields[err.field] = err.message;
+    throw new QuoteError('Please correct the highlighted fields.', 422, fields);
+  }
+  if (res.status === 429) {
+    throw new QuoteError('Too many requests from your network. Please wait a few minutes and try again.', 429);
+  }
+  throw new QuoteError('Something went wrong on our side. Please try again, or call us.', res.status);
+}

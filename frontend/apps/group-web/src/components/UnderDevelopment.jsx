@@ -120,10 +120,10 @@ export default function UnderDevelopment({ pageTitle, eyebrow, title, descriptio
             className="inline-flex items-center hover:opacity-90"
             style={{ gap: 8, background: GOLD, padding: 'var(--btn-pad)', borderRadius: 24 }}
           >
-            <span className="font-inter" style={{ fontWeight: 700, fontSize: 14, color: '#ffffff' }}>
+            <span className="font-inter" style={{ fontWeight: 700, fontSize: 14, color: '#0f1f3d' }}>
               {t('common.backToHome')}
             </span>
-            <ArrowRight size={16} color="#ffffff" />
+            <ArrowRight size={16} color="#0f1f3d" />
           </a>
         </div>
       </section>

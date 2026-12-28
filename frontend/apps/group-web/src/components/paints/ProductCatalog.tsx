@@ -164,7 +164,8 @@ export default function ProductCatalog({ fallback }: { fallback: ReactNode }) {
               ))}
             </aside>
 
-            <div>
+            {/* min-width 0: lets the chip row scroll inside the grid column instead of widening the page on phones */}
+            <div style={{ minWidth: 0 }}>
               <div className="pc-chips" role="group" aria-label="Categories">
                 <button type="button" className="pc-chip" aria-pressed={category === ALL} onClick={() => setCategory(ALL)}>
                   All
