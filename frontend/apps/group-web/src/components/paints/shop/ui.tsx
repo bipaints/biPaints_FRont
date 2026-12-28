@@ -124,7 +124,8 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       </div>
       <div className="pc-card-body">
         <span className="pc-card-cat">{product.category.name}</span>
-        <h3>{product.name}</h3>
+        {/* Product names are brand names: never machine-translated */}
+        <h3 className="notranslate" translate="no">{product.name}</h3>
         <p className="pc-card-blurb">{media.blurb}</p>
         <div className="pc-card-facts">
           <span>

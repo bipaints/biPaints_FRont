@@ -115,7 +115,7 @@ function inputStyle(hasError: boolean, extra?: CSSProperties): CSSProperties {
   };
 }
 
-const INPUT_CLASS = "bg-white outline-none placeholder:text-[#999] focus:border-brand";
+const INPUT_CLASS = "bg-white outline-none placeholder:text-[#6b7280] focus:border-brand";
 
 /** A field wrapper: hidden label (for screen readers) + input + inline error. */
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
@@ -359,7 +359,7 @@ export default function ContactForm({ className = "" }: { className?: string }) 
             value={form.enquiryType}
             onChange={handleEnquiryChange}
             className="bg-white outline-none appearance-none focus:border-brand cursor-pointer"
-            style={inputStyle(Boolean(errors.enquiryType), { color: form.enquiryType ? "#0f1f3d" : "#999" })}
+            style={inputStyle(Boolean(errors.enquiryType), { color: form.enquiryType ? "#0f1f3d" : "#6b7280" })}
           >
             <option value="" disabled>
               {t("footer.newsletter.industryPlaceholder")}
@@ -420,7 +420,7 @@ export default function ContactForm({ className = "" }: { className?: string }) 
           {/* Live character counter, inside the box (bottom-right) */}
           <span
             className="absolute pointer-events-none"
-            style={{ right: 12, bottom: 6, fontSize: 11, color: form.message.length >= MESSAGE_MAX ? ERROR_RED : "#999" }}
+            style={{ right: 12, bottom: 6, fontSize: 11, color: form.message.length >= MESSAGE_MAX ? ERROR_RED : "#6b7280" }}
           >
             {form.message.length}/{MESSAGE_MAX}
           </span>

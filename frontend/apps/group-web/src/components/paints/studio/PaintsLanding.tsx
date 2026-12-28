@@ -133,7 +133,7 @@ export default function PaintsLanding() {
         <FeaturedProducts />
 
         <div id="calculator" className="hm-anchor hm-calc">
-          <PaintCalculator shadeLabel={name} />
+          <PaintCalculator shadeLabel={name} packSizes={packOptions} />
         </div>
 
         <HowToOrder color={selected.hex} />

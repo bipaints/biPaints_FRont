@@ -463,7 +463,7 @@
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--pc-gold);
+  color: #8a6a2e; /* darker gold: 5:1 on white (brand gold #c8963e is 2.7:1, too light for small text) */
 }
 .pc-card h3 {
   margin: 0;

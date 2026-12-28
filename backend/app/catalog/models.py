@@ -281,3 +281,32 @@ class CatalogSetting(Base):
     value: Mapped[str] = mapped_column(String(200))
     updated_by: Mapped[str | None] = mapped_column(String(254), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+
+# ---------------------------------------------------------------- bulk / B2B quotes
+# "Request a bulk quote" form on /ecommerce. One row per request, for ANY of the six
+# businesses. `business_key` is the website's business key (see BULK_BUSINESSES in
+# bulk_quotes.py); Step 3 links it to catalog_businesses when the other businesses
+# get their own catalogue rows. Statuses match the admin workflow (Step 4).
+
+BULK_QUOTE_STATUSES = ("New", "Contacted", "Quoted", "Confirmed", "Dispatched", "Delivered", "Cancelled")
+
+
+class BulkQuote(Base):
+    __tablename__ = "catalog_bulk_quotes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    reference: Mapped[str | None] = mapped_column(String(20), unique=True, nullable=True)  # "BQ-000042"
+    status: Mapped[str] = mapped_column(String(20), default="New", index=True)
+    business_key: Mapped[str] = mapped_column(String(30), index=True)  # "paints", "electronics", ...
+
+    company: Mapped[str] = mapped_column(String(150))
+    gstin: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str] = mapped_column(String(15))  # "+919876543210"
+    email: Mapped[str] = mapped_column(String(254))
+    city: Mapped[str] = mapped_column(String(60))
+    requirement: Mapped[str] = mapped_column(Text)
+    quantity: Mapped[str] = mapped_column(String(100))  # free text: "200 litres", "15 units"
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, index=True)

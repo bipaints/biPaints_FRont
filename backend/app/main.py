@@ -21,6 +21,7 @@ from app.careers import create_tables as create_careers_tables
 from app.careers import router as careers_router
 from app.catalog import create_tables as create_catalog_tables
 from app.catalog import colour_router as catalog_colour_router
+from app.catalog import bulk_quote_router as catalog_bulk_quote_router
 from app.catalog import router as catalog_router
 from app.config import get_settings
 from app.rate_limit import limiter
@@ -139,6 +140,8 @@ except Exception:
 app.include_router(catalog_router)
 # Colour visualiser: shade matching, colour enquiries, their admin pages.
 app.include_router(catalog_colour_router)
+# Bulk / B2B quote form on /ecommerce (all six businesses).
+app.include_router(catalog_bulk_quote_router)
 try:
     create_catalog_tables()
 except Exception:

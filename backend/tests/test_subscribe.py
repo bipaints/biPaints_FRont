@@ -206,3 +206,19 @@ def test_cors_blocks_unknown_origin(client):
         headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"},
     )
     assert "access-control-allow-origin" not in response.headers
+
+
+@pytest.mark.parametrize(
+    "topic",
+    ["Modular & Interiors", "Electronics & Appliances", "Agriculture", "Homeopathic", "Engineering",
+     # old options: still accepted for pages cached before the change
+     "Wellness", "Modular Kitchens"],
+)
+def test_enquiry_topics_for_all_businesses(client, valid_payload, mock_send, topic):
+    valid_payload["enquiry_type"] = topic
+    assert client.post("/api/subscribe", json=valid_payload).status_code == 200
+
+
+def test_unknown_enquiry_topic_is_rejected(client, valid_payload, mock_send):
+    valid_payload["enquiry_type"] = "Clothes"
+    assert client.post("/api/subscribe", json=valid_payload).status_code == 422

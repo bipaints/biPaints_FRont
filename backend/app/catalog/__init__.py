@@ -13,8 +13,9 @@ main.py only needs:
     from app.catalog import router, create_tables
 """
 
+from app.catalog.bulk_quotes import router as bulk_quote_router
 from app.catalog.colour_match import router as colour_router
 from app.catalog.database import create_tables
 from app.catalog.routes import router
 
-__all__ = ["router", "colour_router", "create_tables"]
+__all__ = ["router", "colour_router", "bulk_quote_router", "create_tables"]

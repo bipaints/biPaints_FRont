@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import type { ComponentType } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -11,21 +11,26 @@ import SustainabilityBanner from './components/SustainabilityBanner';
 import NewsInsights from './components/NewsInsights';
 import Partners from './components/Partners';
 import Footer from './components/Footer';
-import AboutPage from './components/AboutPage';
-import WhatWeDo from './pages/WhatWeDo';
-import WhereWeAre from './pages/WhereWeAre';
-import Achievements from './pages/Achievements';
-import Sustainability from './pages/Sustainability';
-import BiFoundation from './pages/BiFoundation';
-import Businesses from './pages/Businesses';
-import Paints from './pages/Paints';
-import Investors from './pages/Investors';
-import Newsroom from './pages/Newsroom';
-import ECommerce from './pages/ECommerce';
-import Careers from './pages/Careers';
-import AdminCareers from './pages/AdminCareers';
-import AdminColourEnquiries from './pages/AdminColourEnquiries';
-import BusinessPage from './components/BusinessPage';
+// Every page except Home is loaded on demand (its own JS file), so the first visit
+// downloads only what the Home page needs. <Suspense> below shows a blank area
+// for the moment a page file is loading.
+const AboutPage = lazy(() => import('./components/AboutPage'));
+const WhatWeDo = lazy(() => import('./pages/WhatWeDo'));
+const WhereWeAre = lazy(() => import('./pages/WhereWeAre'));
+const Achievements = lazy(() => import('./pages/Achievements'));
+const Sustainability = lazy(() => import('./pages/Sustainability'));
+const BiFoundation = lazy(() => import('./pages/BiFoundation'));
+const Businesses = lazy(() => import('./pages/Businesses'));
+const Paints = lazy(() => import('./pages/Paints'));
+const Investors = lazy(() => import('./pages/Investors'));
+const Newsroom = lazy(() => import('./pages/Newsroom'));
+const ECommerce = lazy(() => import('./pages/ECommerce'));
+const Careers = lazy(() => import('./pages/Careers'));
+const AdminCareers = lazy(() => import('./pages/AdminCareers'));
+const AdminColourEnquiries = lazy(() => import('./pages/AdminColourEnquiries'));
+const BusinessPage = lazy(() => import('./components/BusinessPage'));
+const Contact = lazy(() => import('./pages/Contact'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 import { BUSINESS_PAGES } from './data/businessData';
 import Seo from './components/Seo';
 import { getRouteSeo } from './lib/seo';
@@ -53,7 +58,16 @@ const PAGE_ROUTES: Record<string, ComponentType | undefined> = {
   '/careers': Careers,
   '/admin/careers': AdminCareers, // HR admin page (not in the menu, login required)
   '/admin/colour-enquiries': AdminColourEnquiries, // colour enquiries admin (same login)
+  '/contact': Contact,
+  // Legal pages: text not written yet -> honest "being prepared" page (noindex)
+  '/privacy': () => <NotFound legalKey="privacy" />,
+  '/accessibility': () => <NotFound legalKey="accessibility" />,
+  '/cookie-policy': () => <NotFound legalKey="cookies" />,
+  '/human-rights': () => <NotFound legalKey="humanRights" />,
 };
+
+/** Addresses that show the Home page. Anything else that matches no page shows the 404 page. */
+const HOME_ROUTES = new Set(['/', '/index.html']);
 
 /**
  * BI Paints & Group Main Application
@@ -249,10 +263,6 @@ function App() {
       setTimeout(() => {
         scrollToTarget(hashId);
       }, 150);
-    } else if (window.location.pathname === '/contact') {
-      setTimeout(() => {
-        scrollToTarget('contact');
-      }, 150);
     }
 
     window.addEventListener('popstate', handlePopState);
@@ -280,6 +290,7 @@ function App() {
 
       {/* Main Content Area */}
       <main className="flex-1">
+        <Suspense fallback={<div style={{ minHeight: '70vh' }} aria-busy="true" />}>
         {RoutePage ? (
           /* Simple page routes (/bi-foundation, /products, /investors, ...) */
           <RoutePage />
@@ -298,6 +309,9 @@ function App() {
         ) : isAboutPage ? (
           /* About Page Flow (Recreated 1:1 matching bipaints.netlify.app/about) */
           <AboutPage />
+        ) : !HOME_ROUTES.has(currentRoute) ? (
+          /* Unknown address: real "page not found" instead of silently showing Home */
+          <NotFound />
         ) : (
           /* Homepage Flow - Exactly matching biGroup upstream/main & bipaints.netlify.app */
           <>
@@ -329,6 +343,7 @@ function App() {
             <Partners />
           </>
         )}
+        </Suspense>
       </main>
 
       {/* Corporate Footer with Newsletter Subscription, Directory & Legal Bar

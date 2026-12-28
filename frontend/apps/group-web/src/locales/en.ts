@@ -50,9 +50,11 @@ const en = {
       investors: "Investors",
       newsroom: "Newsroom",
       foundation: "BI Foundation",
-      ecommerce: "E-Commerce",
+      ecommerce: "Shop",
       careers: "Careers",
     },
+    cart: "Cart",
+    cartWithCount: "Cart, {count} items",
     aboutLinks: [
       "Overview",
       "What We Do",
@@ -81,7 +83,7 @@ const en = {
     investorLinks: ["Financial Reports", "Annual Reports", "Investor Relations"],
     newsroomLinks: ["Press Releases", "Media Coverage", "Events"],
     language: "Language",
-    searchPlaceholder: "Search…",
+    searchPlaceholder: "Search products…",
     toggleSearch: "Toggle search",
     toggleMenu: "Toggle menu",
   },
@@ -97,7 +99,7 @@ const en = {
       positionPlaceholder: "Position Applying For",
       messagePlaceholder: "Write your message…",
       // Same order as ENQUIRY_TYPES in src/lib/subscribeApi.ts (paired by index)
-      industries: ["Paints & Coatings", "Wellness", "Fashion & Lifestyle", "Modular Kitchens", "Career", "Other"],
+      industries: ["Paints & Coatings", "Modular & Interiors", "Electronics & Appliances", "Agriculture", "Homeopathic", "Engineering", "Career", "Other"],
       consentText: "I consent to my e-mail address being used in accordance with our {link}.",
       consentLink: "privacy policy",
       subscribe: "Send Message",
@@ -119,12 +121,14 @@ const en = {
     followUs: "Follow Us:",
     social: { facebook: "Facebook", instagram: "Instagram", linkedin: "LinkedIn" },
     businessesHeading: "Our Businesses",
+    // Same order as BUSINESS_LINKS in src/components/Footer.jsx (one name per business)
     businessLinks: [
-      "Paints & Coatings",
-      "Modular Interiors",
-      "Engineering Services",
-      "Industrial Solutions",
-      "End to End Solutions",
+      "BI Paints",
+      "BI Modular / Interiors",
+      "BI Electronics",
+      "BI Agriculture",
+      "BI Homeopathic",
+      "BI Engineering",
     ],
     quickLinksHeading: "Quick Links",
     quickLinks: [
@@ -197,12 +201,12 @@ const en = {
       viewAll: "View All Businesses",
       items: [
         {
-          title: "BI Painting Solution",
+          title: "BI Paints",
           description:
             "BI Group has many different types of interior and exterior paint, creating colour combinations and design ideas for every home.",
         },
         {
-          title: "BI Modular Kitchen",
+          title: "BI Modular / Interiors",
           description:
             "Modern modular kitchen and interior solutions combining functionality, design, and everyday convenience for your dream home.",
         },
@@ -854,6 +858,7 @@ const en = {
     grid: {
       eyebrow: "Six Business Verticals",
       heading: "Built across industries",
+      description: "Select a business to see its products and services.",
       cta: "Explore More",
     },
     featured: {
@@ -875,11 +880,48 @@ const en = {
       cta: "Explore Our Businesses",
       secondaryCta: "Get in Touch",
     },
+    // ---- Classic page (Dec 2026): BI Paints feature, steps (+ directory labels) ----
+    paintsFeature: {
+      eyebrow: "Our Flagship Business",
+      heading: "BI Paints — see the colour before you paint",
+      description:
+        "Decorative paints for homes, and enamels, epoxy and PU coatings, primers and thinners for industry. Pick a shade below and watch it roll onto the wall.",
+      ctaShop: "Shop paints & coatings",
+      ctaVisualiser: "Try the colour visualiser",
+      nowPainting: "Now painting",
+      pickLabel: "Pick a shade",
+    },
+    directory: {
+      eyebrow: "All Our Businesses",
+      heading: "Everything BI Group does, in one place",
+      description: "Each card tells you what the business does, who it is for and what you can get from it.",
+      bestForLabel: "Best for",
+      offersLabel: "What you get",
+      cta: "Explore",
+      help: {
+        title: "Not sure which business you need?",
+        text: "Tell us what you are planning. Our team will guide you to the right BI business.",
+        cta: "Talk to us",
+      },
+    },
+    steps: {
+      eyebrow: "How It Works",
+      heading: "Getting started is simple",
+      items: [
+        { title: "Choose what you need", text: "Pick a business above, or tell us your requirement if you are not sure." },
+        { title: "Talk to our team", text: "Send an enquiry or call us. We reply by phone or e-mail with the right options." },
+        { title: "Get the right solution", text: "Receive the products, design or service from the BI business that fits you best." },
+      ],
+    },
     items: [
       {
         name: "BI Paints",
         industry: "Paints & Coatings",
         cardAlt: "Stacks of BI PAINTS branded paint buckets in a warehouse",
+        tileAlt: "BI PAINTS buckets stacked on pallets in the warehouse",
+        need: "Paint my home or project",
+        bestFor: "Homeowners, painters, builders and industry",
+        highlights: ["Interior & exterior paints", "Industrial & protective coatings", "Shade guidance & colour matching"],
         featureAlt: "BI PAINTS product range in a bright living room",
         summary:
           "Interior, exterior and protective coatings that bring colour, finish and lasting protection to every surface.",
@@ -890,7 +932,11 @@ const en = {
         name: "BI Modular / Interiors",
         industry: "Modular Kitchens & Interiors",
         cardAlt: "Bright modern modular kitchen with white cabinetry",
-        featureAlt: "Bright contemporary living room with modern furniture",
+        tileAlt: "Navy blue modular kitchen with brass pendant lights and a white island",
+        need: "Design a kitchen or wardrobe",
+        bestFor: "Homeowners, builders and interior designers",
+        highlights: ["Modular kitchens", "Wardrobes & storage", "Complete interior solutions"],
+        featureAlt: "Bedroom with a navy and oak modular wardrobe, one door open",
         summary:
           "Modular kitchens, wardrobes and interior solutions that combine thoughtful design with everyday convenience.",
         description:
@@ -900,7 +946,11 @@ const en = {
         name: "BI Electronics",
         industry: "Electronics & Technology",
         cardAlt: "Close-up of gold circuit tracks on a printed circuit board",
-        featureAlt: "Technician assembling an electronic circuit board",
+        tileAlt: "Macro of a circuit board with gold traces and a microchip",
+        need: "Buy an AC or home appliances",
+        bestFor: "Homes, offices and industry",
+        highlights: ["Electronic components", "Air conditioning & home appliances", "Smart technology solutions"],
+        featureAlt: "Living room with a wall-mounted split air conditioner and a smart TV",
         summary:
           "Electronic components, home appliances and smart technology solutions for modern living and industry.",
         description:
@@ -910,7 +960,11 @@ const en = {
         name: "BI Agriculture",
         industry: "Agriculture & Farming",
         cardAlt: "Rows of healthy plants growing inside a greenhouse",
-        featureAlt: "Farmers working in green paddy fields",
+        tileAlt: "Green farmland at golden hour with a farmer walking along a path",
+        need: "Grow better crops",
+        bestFor: "Farmers and agri-businesses",
+        highlights: ["Modern cultivation practices", "Farming support", "Sustainable growth"],
+        featureAlt: "Farmer checking capsicum plants inside a polyhouse",
         summary:
           "Agricultural solutions and modern farming practices designed to support productivity and sustainable growth.",
         description:
@@ -920,7 +974,11 @@ const en = {
         name: "BI Homeopathic",
         industry: "Homeopathic Products",
         cardAlt: "Homeopathic globules beside a small amber bottle and fresh flowers",
-        featureAlt: "Collection of labelled homeopathic remedy vials",
+        tileAlt: "Glass vials of homeopathic globules with dropper bottles and calendula flowers",
+        need: "Homeopathic care for my family",
+        bestFor: "Families and clinics",
+        highlights: ["Carefully prepared remedies", "Quality-checked ingredients", "Trustworthy family packaging"],
+        featureAlt: "Homeopathic globules being poured into a small glass vial",
         summary:
           "Homeopathic products prepared and packaged with a focus on quality, care and trust.",
         description:
@@ -930,13 +988,164 @@ const en = {
         name: "BI Engineering",
         industry: "Engineering & Industrial",
         cardAlt: "Stainless steel industrial process plant with pumps and piping",
-        featureAlt: "Engineer working on an industrial automation system",
+        tileAlt: "Welder joining a steel beam in a fabrication hall, sparks flying",
+        need: "Build or fabricate for industry",
+        bestFor: "Factories and infrastructure projects",
+        highlights: ["Fabrication", "Manufacturing support", "Infrastructure projects"],
+        featureAlt: "Stainless steel tanks, pipelines and a pump in a process plant",
         summary:
           "Engineering services and industrial solutions built on precision, capability and reliability.",
         description:
           "Precision engineering services and industrial solutions — supporting fabrication, manufacturing and infrastructure projects with technical capability and reliability.",
       },
     ],
+  },
+
+  // ---- /ecommerce shopping hub (Step 2, Dec 2026) ----
+  commerce: {
+    hero: {
+      eyebrow: "BI Group Shop",
+      title: "Shop all BI Group businesses in one place",
+      description: "Add BI Paints products to your cart, or send an enquiry to any BI business. Our team replies with a quotation: price, GST and delivery.",
+      searchLabel: "Search products",
+      searchPlaceholder: "Search a product, e.g. epoxy primer",
+      searchButton: "Search",
+      shopCta: "Shop products",
+      bulkCta: "Request a bulk quote",
+    },
+    businesses: {
+      eyebrow: "Shop by Business",
+      heading: "Choose a BI business",
+      description: "Each business shows how you can order today.",
+      learnMore: "About this business",
+      status: {
+        cart: "Order online",
+        consultation: "Design consultation",
+        enquiry: "Enquiry",
+        info: "Information & enquiry",
+        rfq: "Request for quotation",
+      },
+      // Same order as BUSINESSES in src/pages/ECommerce.jsx
+      items: [
+        { line: "Enamels, epoxy and PU coatings, primers and thinners. Add to cart and request a quotation.", cta: "Shop BI Paints" },
+        { line: "Modular kitchens, wardrobes and interiors. Tell us about your space for a design consultation.", cta: "Request a consultation" },
+        { line: "Air conditioning, home appliances and electronic components. Send an enquiry for prices.", cta: "Send an enquiry" },
+        { line: "Farm equipment, seeds, fertilisers and crop protection. Send an enquiry and our team will help.", cta: "Send an enquiry" },
+        { line: "Information about BI Homeopathic products. Send us your question.", cta: "Ask a question" },
+        { line: "Fabrication, manufacturing support and industrial projects. Send a request for quotation.", cta: "Request a quotation" },
+      ],
+    },
+    featured: {
+      eyebrow: "Featured Products",
+      heading: "Popular BI Paints products",
+      description: "From our live catalogue. Choose a shade and pack size, then send an order request.",
+      viewAll: "View all products",
+      error: "We could not load the products right now.",
+      retry: "Try again",
+      empty: "No products to show yet.",
+    },
+    steps: {
+      eyebrow: "How Ordering Works",
+      heading: "From request to delivery",
+      items: [
+        { title: "Choose", text: "Add products to your cart, or describe what you need in an enquiry." },
+        { title: "Send your request", text: "Share your contact details and delivery city. No online payment is needed." },
+        { title: "Get a quotation", text: "Our team replies with the price, GST and delivery details for your order." },
+        { title: "Delivery", text: "Once you confirm the quotation, we arrange delivery as agreed with you." },
+      ],
+    },
+    bulk: {
+      eyebrow: "For Businesses",
+      heading: "Request a bulk quote",
+      description: "Contractors, dealers, builders and industries: tell us what you need and our team will send a quotation.",
+      points: ["One form for all six BI businesses", "Add your GSTIN (optional) for a company quotation", "You get a reference number for follow-up"],
+      fields: {
+        company: "Company name",
+        gstin: "GSTIN (optional)",
+        business: "Business",
+        businessPlaceholder: "Choose a business…",
+        requirement: "Your requirement",
+        requirementHint: "Products, specifications or the work you need.",
+        quantity: "Quantity",
+        quantityHint: "For example: 400 litres, 20 units, 1 shed",
+        name: "Your name",
+        city: "City",
+        phone: "Mobile number",
+        email: "E-mail",
+      },
+      submit: "Send request",
+      sending: "Sending…",
+      slow: "Connecting to the server, this can take up to a minute. Please keep this page open…",
+      successTitle: "Request sent",
+      success: "Thank you! Your reference number is {ref}. Our team will contact you with a quotation.",
+      another: "Send another request",
+      errors: {
+        company: "Please enter your company name.",
+        gstin: "Enter a valid 15-character GSTIN, or leave it empty.",
+        business: "Please choose a business.",
+        requirement: "Please describe your requirement (at least 10 characters).",
+        quantity: "Please enter a quantity.",
+        name: "Please enter your name (at least 2 characters).",
+        city: "Please enter a valid city name.",
+        phone: "Enter a valid 10-digit mobile number starting with 6-9 (optional +91).",
+        email: "Please enter a valid e-mail address.",
+      },
+    },
+    support: {
+      eyebrow: "Delivery & Support",
+      heading: "We are here to help",
+      items: [
+        { title: "Delivery", text: "Delivery charges and dates depend on your city and order size. They are shown in your quotation before you confirm." },
+        { title: "Payment", text: "There is no online payment on this website yet. Our team explains the payment details with your quotation." },
+        { title: "Talk to us", text: "Call +91 72111 68101 or e-mail info@bipaints.com. Keep your reference number ready." },
+      ],
+    },
+    faq: {
+      eyebrow: "FAQ",
+      heading: "Frequently asked questions",
+      items: [
+        { q: "Can I pay online?", a: "Not yet. You send an order request or enquiry, and our team replies with a quotation that includes the price, GST and delivery." },
+        { q: "Which businesses can I order from online?", a: "BI Paints products can be added to the cart and sent as an order request. For the other BI businesses, send an enquiry or a bulk quote request and our team will help you." },
+        { q: "Do you supply in bulk to businesses?", a: "Yes. Use the bulk quote form on this page. You can add your GSTIN so our team can prepare the quotation for your company." },
+        { q: "How will I know my request was received?", a: "You see a reference number on the screen as soon as your request is saved. Our team then contacts you by phone or e-mail." },
+        { q: "Can I see a paint colour before I order?", a: "Yes. Use the BI Paints colour visualiser to see a shade on a wall and on a bucket, then check if we have it." },
+      ],
+    },
+  },
+
+  // ---- /contact page ----
+  contactPage: {
+    pageTitle: "Contact BI Group – Phone, E-mail and Address",
+    description: "Contact BI Group in Surat, Gujarat. Call +91 72111 68101, e-mail info@bipaints.com or send us a message.",
+    eyebrow: "Contact Us",
+    title: "We would like to hear from you",
+    lead: "Questions about our products, a quotation or a job application? Call, e-mail or send us a message.",
+    phone: "Phone",
+    email: "E-mail",
+    address: "Address",
+    formCta: "Send us a message",
+    businessesHeading: "Looking for a specific business?",
+    businessesText: "Go straight to the business you need.",
+    shopCta: "Request a quotation",
+  },
+
+  // ---- 404 and pages that are not ready yet ----
+  notFound: {
+    pageTitle: "Page not found – BI Group",
+    title: "Page not found",
+    text: "The page you are looking for does not exist or has moved.",
+    home: "Go to the home page",
+    shop: "Visit the shop",
+    contact: "Contact us",
+  },
+  legalPending: {
+    privacy: "Privacy Policy",
+    accessibility: "Accessibility Statement",
+    cookies: "Cookie Policy",
+    humanRights: "Human Rights Request",
+    text: "This page is being prepared. If you have a question about this topic, please e-mail info@bipaints.com and we will reply.",
+    contact: "E-mail info@bipaints.com",
+    home: "Go to the home page",
   },
 
   skeleton: {
@@ -951,9 +1160,9 @@ const en = {
         sections: ["Paints & Coatings", "Modular Kitchens", "Engineering Services"],
       },
       paints: {
-        pageTitle: "BI Paints & Color Coating – BI Group",
+        pageTitle: "BI Paints – BI Group",
         eyebrow: "BI Paints",
-        title: "BI Paints & Color Coating",
+        title: "BI Paints",
         description: "Interior, exterior, and industrial coatings engineered for lasting colour and protection.",
         sections: ["Interior Paints", "Exterior Paints", "Industrial Coatings"],
         // Shade Studio (/products/paints) — SEO title + description
@@ -966,9 +1175,9 @@ const en = {
       },
       // Business pages (src/components/BusinessPage.tsx), same shape as paints
       modular: {
-        pageTitle: "BI Modular & Interiors – BI Group",
-        eyebrow: "BI Modular",
-        title: "BI Modular & Interiors",
+        pageTitle: "BI Modular / Interiors – BI Group",
+        eyebrow: "BI Modular / Interiors",
+        title: "BI Modular / Interiors",
         description:
           "Modular kitchens, wardrobes and complete interior solutions designed around the way people live.",
         sections: ["Modular Kitchens", "Wardrobe Solutions", "Storage Systems"],
@@ -990,9 +1199,9 @@ const en = {
         sections: ["Crop Protection", "Seeds & Fertilizers", "Farm Equipment"],
       },
       homeopathy: {
-        pageTitle: "BI Homeopathy – BI Group",
-        eyebrow: "BI Homeopathy",
-        title: "BI Homeopathy",
+        pageTitle: "BI Homeopathic – BI Group",
+        eyebrow: "BI Homeopathic",
+        title: "BI Homeopathic",
         description:
           "Homeopathic products prepared and packaged with a clear focus on quality, care and trust.",
         sections: ["Clinical Care", "Wellness Products", "Research & Development"],
@@ -1018,9 +1227,9 @@ const en = {
         sections: ["Press Releases", "Media Coverage", "Events"],
       },
       ecommerce: {
-        pageTitle: "E-Commerce – BI Group",
+        pageTitle: "Shop BI Group – Products, Quotes and Bulk Orders",
         title: "E-Commerce",
-        description: "Shop BI Group products online through our marketplace and B2B portal.",
+        description: "Shop BI Paints products online and request quotations or bulk quotes from all six BI Group businesses.",
         sections: ["Online Marketplace", "B2B Portal", "Delivery Network"],
       },
     },

@@ -106,7 +106,7 @@ export default function ShadePicker(props: Props) {
           <div className="ps-tabs" role="group" aria-label="Colour families">
             {[{ id: 'all' as const, label: 'All' }, ...families].map((f) => (
               <button key={f.id} type="button" className="ps-tab" aria-pressed={!query && family === f.id}
-                aria-selected={!query && family === f.id} onClick={() => { setFamily(f.id); setQuery(''); }}>
+                onClick={() => { setFamily(f.id); setQuery(''); }}>
                 {f.label}
               </button>
             ))}

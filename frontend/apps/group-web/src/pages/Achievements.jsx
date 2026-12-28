@@ -473,9 +473,11 @@ function TrustedIndustries() {
 // ─────────────────────────────────────────────────────────
 const INDUSTRY_OPTS = [
   'Paints & Coatings',
-  'Wellness',
-  'Fashion & Lifestyle',
-  'Modular Kitchens',
+  'Modular & Interiors',
+  'Electronics & Appliances',
+  'Agriculture',
+  'Homeopathic',
+  'Engineering',
   'Other',
 ];
 

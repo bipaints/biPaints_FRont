@@ -22,11 +22,18 @@ CITY_PATTERN = re.compile(r"^[A-Za-z ]{2,50}$")
 # frontend/apps/group-web/src/lib/subscribeApi.ts.
 EnquiryType = Literal[
     "Paints & Coatings",
+    "Modular & Interiors",
+    "Electronics & Appliances",
+    "Agriculture",
+    "Homeopathic",
+    "Engineering",
+    "Career",
+    "Other",
+    # Old options (no longer shown). Still accepted so a cached old page, or a
+    # website deployed before this API, keeps working. Safe to remove later.
     "Wellness",
     "Fashion & Lifestyle",
     "Modular Kitchens",
-    "Career",
-    "Other",
 ]
 CAREER = "Career"
 
